@@ -204,9 +204,10 @@
         .table-container tbody tr[ data-empty="true"] { text-align: center; }
         .order-items-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
         .count-page { width: min(100%, 760px); margin: 0 auto; padding-bottom: 24px; }
-        .count-page-header { margin-bottom: 16px; }
+        .count-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
         .count-page-header h2 { margin: 0; font-size: 20px; font-weight: 800; }
         .count-page-header p { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; }
+        .count-add-product { min-height: 44px; flex: 0 0 auto; justify-content: center; }
         .count-panel { margin-bottom: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
         .count-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
         .count-mode legend { margin-bottom: 8px; font-size: 12px; font-weight: 800; }
@@ -238,15 +239,41 @@
         .count-product-placeholder { display: grid; place-items: center; color: var(--text-muted); }
         .count-product-heading h3 { margin: 0; font-size: 15px; font-weight: 800; }
         .count-product-heading p { margin: 4px 0 0; color: var(--text-muted); font-size: 11px; }
-        .count-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .count-fields label { display: grid; gap: 6px; color: var(--text-main); font-size: 11px; font-weight: 700; }
-        .count-fields select { width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
-        .count-current { margin: 12px 0; padding: 10px 12px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; font-size: 12px; }
-        .count-current strong { font-size: 15px; }
-        .count-quantity { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; align-items: center; }
-        .count-quantity button { min-width: 56px; min-height: 56px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; color: var(--text-main); font-size: 24px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-        .count-quantity input { width: 100%; min-width: 0; min-height: 56px; border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 24px; font-weight: 800; text-align: center; }
-        .count-confirm { width: 100%; min-height: 54px; justify-content: center; margin-top: 12px; font-size: 14px; }
+        .count-grade { display: grid; gap: 12px; }
+        .count-variant-group { padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: #fbfdff; }
+        .count-variant-title { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font-size: 13px; font-weight: 800; }
+        .count-color-dot { width: 13px; height: 13px; flex: 0 0 auto; border: 1px solid rgba(15,23,42,.16); border-radius: 50%; }
+        .count-size-list { display: grid; gap: 7px; }
+        .count-size-row { display: grid; grid-template-columns: minmax(60px, .7fr) minmax(0, 1.8fr); align-items: center; gap: 9px; padding: 8px; border: 1px solid #e8edf3; border-radius: 8px; background: #fff; }
+        .count-size-meta strong, .count-size-meta small { display: block; }
+        .count-size-meta strong { font-size: 12px; }
+        .count-size-meta small { margin-top: 3px; color: var(--text-muted); font-size: 10px; }
+        .count-size-controls { display: grid; grid-template-columns: 42px minmax(42px, 1fr) 42px; gap: 5px; }
+        .count-size-controls button, .count-size-controls input { min-width: 0; min-height: 44px; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+        .count-size-controls button { font-size: 20px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+        .count-size-controls input { width: 100%; padding: 4px; font: inherit; font-size: 16px; font-weight: 800; text-align: center; }
+        .count-size-save { grid-column: 1 / -1; min-height: 42px !important; background: #eff6ff !important; color: #1d4ed8; font-size: 12px !important; }
+        .count-variation-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .count-variation-actions button { min-height: 44px; justify-content: center; }
+        .count-variation-form { display: grid; gap: 9px; margin-top: 10px; padding: 12px; border: 1px dashed #93c5fd; border-radius: 9px; background: #f8fbff; }
+        .count-variation-form[hidden] { display: none; }
+        .count-variation-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .count-variation-form label, .count-create-fields label, .count-create-row label { display: grid; gap: 5px; color: var(--text-main); font-size: 11px; font-weight: 700; }
+        .count-variation-form input, .count-create-fields input, .count-create-fields select, .count-create-row input { width: 100%; min-width: 0; min-height: 44px; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: #fff; font: inherit; font-size: 14px; }
+        .count-variation-submit { min-height: 46px; justify-content: center; }
+        .count-create-overlay { display: none; position: fixed; inset: 0; z-index: 2100; align-items: center; justify-content: center; padding: 12px; background: rgba(15,23,42,.56); }
+        .count-create-overlay.is-open { display: flex; }
+        .count-create-dialog { position: relative; width: min(620px, 100%); max-height: calc(100dvh - 24px); overflow: auto; padding: 18px; border-radius: 14px; background: #fff; box-shadow: 0 18px 55px rgba(15,23,42,.25); }
+        .count-create-dialog h3 { margin: 0; font-size: 18px; font-weight: 800; }
+        .count-create-dialog > p { margin: 5px 0 14px; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+        .count-create-close { position: absolute; top: 10px; right: 10px; min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 22px; cursor: pointer; }
+        .count-create-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+        .count-create-variants { display: grid; gap: 8px; margin-top: 12px; }
+        .count-create-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(75px, .7fr) minmax(72px, .65fr) 42px; align-items: end; gap: 7px; padding: 9px; border: 1px solid var(--border); border-radius: 9px; background: #fbfdff; }
+        .count-create-remove { min-width: 42px; min-height: 44px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: #b91c1c; font-size: 18px; cursor: pointer; }
+        .count-create-add, .count-create-save { min-height: 46px; justify-content: center; }
+        .count-create-note { color: var(--text-muted); font-size: 10px; line-height: 1.4; }
+        .count-create-feedback { min-height: 18px; margin: 8px 0 0; color: #b91c1c; font-size: 11px; }
         .count-history { display: grid; gap: 7px; }
         .count-history-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
         .count-history-item div { min-width: 0; }
@@ -349,9 +376,17 @@
         }
         @media (max-width: 520px) {
             .count-mode { grid-template-columns: 1fr; }
-            .count-fields { grid-template-columns: 1fr; }
+            .count-page-header { align-items: stretch; flex-direction: column; }
+            .count-add-product { width: 100%; }
             .count-panel { padding: 13px; }
             .count-page-header h2 { font-size: 18px; }
+            .count-size-row { grid-template-columns: 1fr; }
+            .count-size-controls { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+            .count-variation-fields, .count-create-fields { grid-template-columns: 1fr; }
+            .count-create-dialog { padding: 16px 13px; }
+            .count-create-row { grid-template-columns: minmax(0, 1fr) minmax(70px, .7fr) 42px; }
+            .count-create-row label:nth-child(3) { grid-column: 1 / 3; }
+            .count-create-remove { grid-column: 3; grid-row: 1 / span 2; }
         }
         @media (min-width: 700px) {
             .count-page { padding-top: 4px; }
@@ -616,8 +651,11 @@
     <div id="page-contagem-rapida" class="page-section">
         <main class="count-page">
             <header class="count-page-header">
-                <h2>Contagem Rápida</h2>
-                <p>Busque pelo nome ou referência, conte a variação e siga para o próximo produto.</p>
+                <div>
+                    <h2>Contagem Rápida</h2>
+                    <p>Busque o produto para conferir e lançar o saldo de cada cor e tamanho.</p>
+                </div>
+                <button type="button" class="btn-primary count-add-product" onclick="abrirCadastroRapidoContagem()">+ Cadastrar novo item</button>
             </header>
             <section class="count-panel" aria-label="Busca e modo de contagem">
                 <fieldset class="count-mode">
@@ -642,22 +680,26 @@
 
             <section id="contagem-selecionado" class="count-panel count-selected" aria-label="Quantidade a contar">
                 <div class="count-product-heading" id="contagem-produto-cabecalho"></div>
-                <form onsubmit="salvarContagemRapida(event)">
-                    <div class="count-fields">
-                        <label id="contagem-cor-wrap">Cor
-                            <select id="contagem-cor" onchange="atualizarTamanhosContagem()"></select>
+                <div id="contagem-grade" class="count-grade"></div>
+                <div class="count-variation-actions">
+                    <button type="button" class="btn-primary btn-outline" onclick="alternarFormularioVariacaoContagem()">+ Novo tamanho/cor</button>
+                </div>
+                <form id="contagem-variacao-form" class="count-variation-form" hidden onsubmit="salvarNovaVariacaoContagem(event)">
+                    <strong style="font-size: 12px;">Adicionar combinação e contar</strong>
+                    <div class="count-variation-fields">
+                        <label>Cor (opcional)
+                            <input id="contagem-nova-cor" type="text" maxlength="50" list="contagem-cores-sugestoes" placeholder="Selecione ou digite uma cor">
+                            <datalist id="contagem-cores-sugestoes"></datalist>
                         </label>
-                        <label>Tamanho
-                            <select id="contagem-tamanho" onchange="atualizarEstoqueContagem()"></select>
+                        <label>Novo tamanho
+                            <input id="contagem-novo-tamanho" type="text" maxlength="20" list="contagem-tamanhos-sugestoes" placeholder="Ex.: P, M, 38">
+                            <datalist id="contagem-tamanhos-sugestoes"></datalist>
                         </label>
                     </div>
-                    <p class="count-current">Estoque atual nesta variação: <strong id="contagem-estoque-atual">0</strong></p>
-                    <div class="count-quantity">
-                        <button type="button" onclick="ajustarQuantidadeContagem(-1)" aria-label="Diminuir quantidade">−</button>
-                        <input id="contagem-quantidade" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" aria-label="Quantidade contada">
-                        <button type="button" onclick="ajustarQuantidadeContagem(1)" aria-label="Aumentar quantidade">+</button>
-                    </div>
-                    <button id="contagem-confirmar" class="btn-primary count-confirm" type="submit">Confirmar</button>
+                    <label>Quantidade contada
+                        <input id="contagem-nova-quantidade" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0">
+                    </label>
+                    <button id="contagem-variacao-salvar" type="submit" class="btn-primary count-variation-submit">Criar combinação e salvar</button>
                 </form>
             </section>
 
@@ -668,6 +710,35 @@
                 </div>
             </section>
         </main>
+    </div>
+    <div id="modal-contagem-produto" class="count-create-overlay" role="dialog" aria-modal="true" aria-labelledby="contagem-produto-titulo">
+        <form class="count-create-dialog" onsubmit="salvarProdutoContagem(event)">
+            <button type="button" class="count-create-close" onclick="fecharCadastroRapidoContagem()" aria-label="Fechar cadastro">×</button>
+            <h3 id="contagem-produto-titulo">Cadastrar item para contagem</h3>
+            <p>Informe a referência, o nome, o preço e as quantidades iniciais. Sem foto, o produto fica inativo por padrão.</p>
+            <div class="count-create-fields">
+                <label>Referência
+                    <input id="contagem-cadastro-codigo" type="text" maxlength="50" required autocomplete="off">
+                </label>
+                <label>Preço (R$)
+                    <input id="contagem-cadastro-preco" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" required>
+                </label>
+                <label style="grid-column: 1 / -1;">Nome do produto
+                    <input id="contagem-cadastro-nome" type="text" maxlength="100" required autocomplete="off">
+                </label>
+                <label style="grid-column: 1 / -1;">Status
+                    <select id="contagem-cadastro-ativo">
+                        <option value="false" selected>Inativo / rascunho</option>
+                        <option value="true">Ativo</option>
+                    </select>
+                </label>
+            </div>
+            <p class="count-create-note">Etiqueta interna do cadastro: NOVO. Adicione uma linha por combinação de cor, tamanho e quantidade.</p>
+            <div id="contagem-cadastro-variantes" class="count-create-variants"></div>
+            <button type="button" class="btn-primary btn-outline count-create-add" onclick="adicionarLinhaCadastroContagem()">+ Adicionar tamanho/cor</button>
+            <p id="contagem-cadastro-feedback" class="count-create-feedback" role="status" aria-live="polite"></p>
+            <button id="contagem-cadastro-salvar" type="submit" class="btn-primary count-create-save">Cadastrar e registrar contagem</button>
+        </form>
     </div>
 
     <div id="page-pdv" class="page-section">
@@ -1389,6 +1460,7 @@
             const resultados = document.getElementById('contagem-resultados');
             produtoContagemSelecionado = null;
             document.getElementById('contagem-selecionado').classList.remove('is-visible');
+            document.getElementById('contagem-variacao-form').hidden = true;
             if (!termo) {
                 resultados.innerHTML = '<p class="count-empty">Digite para encontrar um produto.</p>';
                 return;
@@ -1404,7 +1476,7 @@
                 })
                 .slice(0, 10);
             if (!encontrados.length) {
-                resultados.innerHTML = '<p class="count-empty">Nenhum produto encontrado.</p>';
+                resultados.innerHTML = '<div class="count-empty"><p style="margin: 0 0 9px;">Produto não encontrado.</p><button type="button" class="btn-primary" onclick="abrirCadastroRapidoContagem()">+ Cadastrar este item agora</button></div>';
                 return;
             }
             resultados.innerHTML = encontrados.map(produto => {
@@ -1428,45 +1500,55 @@
             const cabecalho = document.getElementById('contagem-produto-cabecalho');
             cabecalho.innerHTML = `${imagemUrl ? `<img src="${escaparHtml(imagemUrl)}" alt="" loading="lazy">` : '<span class="count-product-placeholder" aria-hidden="true">📦</span>'}
                 <span><h3>${escaparHtml(produto.nome || 'Produto')}</h3><p>Referência ${escaparHtml(produto.codigo || 'não informada')}</p></span>`;
-            const seletorCor = document.getElementById('contagem-cor');
-            const variantes = produto.variantes || [];
-            seletorCor.replaceChildren(...variantes.map((variante, indice) => new Option(variante.cor_nome || variante.cor || 'Sem cor', String(indice))));
-            document.getElementById('contagem-cor-wrap').hidden = variantes.length <= 1;
             document.getElementById('contagem-selecionado').classList.add('is-visible');
-            atualizarTamanhosContagem();
-            document.getElementById('contagem-quantidade').value = '0';
-            document.getElementById('contagem-quantidade').focus();
+            document.getElementById('contagem-variacao-form').hidden = true;
+            renderizarGradeContagem();
         }
 
-        function varianteSelecionadaContagem() {
-            if (!produtoContagemSelecionado) return null;
-            const indice = Number(document.getElementById('contagem-cor').value || 0);
-            return (produtoContagemSelecionado.variantes || [])[indice] || null;
+        function renderizarGradeContagem() {
+            const grade = document.getElementById('contagem-grade');
+            const variantes = produtoContagemSelecionado?.variantes || [];
+            if (!variantes.length) {
+                grade.innerHTML = '<p class="count-empty">Este produto ainda não tem tamanhos cadastrados.</p>';
+                return;
+            }
+            grade.innerHTML = variantes.map((variante, indiceVariante) => {
+                const corNome = variante.cor_nome || variante.cor || 'Sem cor';
+                const tamanhos = variante.tamanhos || [];
+                return `<section class="count-variant-group" aria-label="Grade ${escaparHtml(corNome)}">
+                    <h4 class="count-variant-title"><span class="count-color-dot" style="background:${escaparHtml(variante.cor_hex || '#8b8b8b')}"></span>${escaparHtml(corNome)}</h4>
+                    <div class="count-size-list">${tamanhos.map((tamanho, indiceTamanho) => {
+                        const inputId = `contagem-q-${indiceVariante}-${indiceTamanho}`;
+                        const saldo = Math.max(0, Number(tamanho.estoque) || 0);
+                        return `<article class="count-size-row">
+                            <span class="count-size-meta"><strong>${escaparHtml(tamanho.nome)}</strong><small>Saldo atual: <span id="contagem-saldo-${indiceVariante}-${indiceTamanho}">${saldo}</span></small></span>
+                            <div class="count-size-controls">
+                                <button type="button" onclick="ajustarQuantidadeContagem('${inputId}', -1)" aria-label="Diminuir ${escaparHtml(tamanho.nome)}">−</button>
+                                <input id="${inputId}" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" aria-label="Quantidade contada para ${escaparHtml(corNome)} ${escaparHtml(tamanho.nome)}">
+                                <button type="button" onclick="ajustarQuantidadeContagem('${inputId}', 1)" aria-label="Aumentar ${escaparHtml(tamanho.nome)}">+</button>
+                                <button type="button" class="count-size-save" onclick="salvarContagemCelula(${indiceVariante}, ${indiceTamanho}, this)">Confirmar</button>
+                            </div>
+                        </article>`;
+                    }).join('')}</div>
+                </section>`;
+            }).join('');
+
+            const cores = [...new Set(variantes.map(variante => variante.cor).filter(Boolean))];
+            const tamanhos = [...new Set(variantes.flatMap(variante => (variante.tamanhos || []).map(item => item.nome)).filter(Boolean))];
+            document.getElementById('contagem-cores-sugestoes').innerHTML = cores.map(cor => `<option value="${escaparHtml(cor)}"></option>`).join('');
+            document.getElementById('contagem-tamanhos-sugestoes').innerHTML = tamanhos.map(tamanho => `<option value="${escaparHtml(tamanho)}"></option>`).join('');
         }
 
-        function atualizarTamanhosContagem() {
-            const variante = varianteSelecionadaContagem();
-            const seletorTamanho = document.getElementById('contagem-tamanho');
-            const tamanhos = variante?.tamanhos || [];
-            seletorTamanho.replaceChildren(...tamanhos.map(item => new Option(item.nome, item.nome)));
-            atualizarEstoqueContagem();
-        }
-
-        function atualizarEstoqueContagem() {
-            const variante = varianteSelecionadaContagem();
-            const nomeTamanho = document.getElementById('contagem-tamanho').value;
-            const item = (variante?.tamanhos || []).find(tamanho => String(tamanho.nome).toLocaleLowerCase('pt-BR') === nomeTamanho.toLocaleLowerCase('pt-BR'));
-            document.getElementById('contagem-estoque-atual').textContent = Number(item?.estoque) || 0;
-        }
-
-        function ajustarQuantidadeContagem(delta) {
-            const input = document.getElementById('contagem-quantidade');
-            input.value = String(Math.max(0, Math.min(100000, (Number(input.value) || 0) + delta)));
+        function ajustarQuantidadeContagem(inputId, incremento) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.value = String(Math.max(0, Math.min(100000, (Number(input.value) || 0) + incremento)));
         }
 
         function limparBuscaContagem() {
             document.getElementById('contagem-busca').value = '';
             produtoContagemSelecionado = null;
+            document.getElementById('contagem-variacao-form').hidden = true;
             document.getElementById('contagem-selecionado').classList.remove('is-visible');
             document.getElementById('contagem-resultados').innerHTML = '<p class="count-empty">Digite para encontrar um produto.</p>';
             focarBuscaContagem();
@@ -1481,6 +1563,233 @@
             temporizadorToastContagem = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
         }
 
+        function alternarFormularioVariacaoContagem() {
+            const formulario = document.getElementById('contagem-variacao-form');
+            formulario.hidden = !formulario.hidden;
+            if (!formulario.hidden) document.getElementById('contagem-nova-cor').focus();
+        }
+
+        async function enviarContagemEstoque(dados) {
+            const resposta = await fetch('/api/admin/estoque/contagem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados),
+            });
+            const resultado = await resposta.json();
+            if (!resposta.ok || !resultado.sucesso) {
+                const erro = new Error(resultado.mensagem || 'Não foi possível salvar a contagem.');
+                erro.status = resposta.status;
+                throw erro;
+            }
+            return resultado;
+        }
+
+        function adicionarHistoricoContagem(produto, cor, corNome, tamanho, anterior, atual) {
+            historicoContagem.unshift({
+                produtoId: produto.id,
+                codigo: produto.codigo || 'Sem referência',
+                nome: produto.nome || 'Produto',
+                cor,
+                corNome,
+                tamanho,
+                anterior,
+                atual,
+                desfeito: false,
+            });
+            historicoContagem = historicoContagem.slice(0, 20);
+            renderizarHistoricoContagem();
+        }
+
+        async function salvarContagemCelula(indiceVariante, indiceTamanho, botao) {
+            const produto = produtoContagemSelecionado;
+            const variante = produto?.variantes?.[indiceVariante];
+            const tamanho = variante?.tamanhos?.[indiceTamanho];
+            const input = document.getElementById(`contagem-q-${indiceVariante}-${indiceTamanho}`);
+            const quantidade = input?.valueAsNumber;
+            if (!produto || !variante || !tamanho || !Number.isInteger(quantidade) || quantidade < 0 || quantidade > 100000) {
+                mostrarToastContagem('Informe uma quantidade inteira válida.', true);
+                return;
+            }
+            botao.disabled = true;
+            try {
+                const dados = await enviarContagemEstoque({
+                    produto_id: produto.id,
+                    cor: variante.cor ?? null,
+                    tamanho: tamanho.nome,
+                    quantidade,
+                    modo: document.querySelector('input[name="contagem-modo"]:checked')?.value,
+                    estoque_esperado: Number(tamanho.estoque) || 0,
+                });
+                adicionarHistoricoContagem(
+                    produto,
+                    variante.cor ?? null,
+                    variante.cor_nome || variante.cor || 'Sem cor',
+                    tamanho.nome,
+                    dados.estoque_anterior,
+                    dados.estoque_atual,
+                );
+                await carregarEstoque();
+                limparBuscaContagem();
+                mostrarToastContagem('Salvo!');
+            } catch (erro) {
+                if (erro.status === 409) await carregarEstoque();
+                mostrarToastContagem(erro.message || 'Falha ao salvar a contagem.', true);
+            } finally {
+                botao.disabled = false;
+            }
+        }
+
+        async function salvarNovaVariacaoContagem(event) {
+            event.preventDefault();
+            const produto = produtoContagemSelecionado;
+            const corTexto = document.getElementById('contagem-nova-cor').value.trim();
+            const tamanho = document.getElementById('contagem-novo-tamanho').value.trim();
+            const quantidade = document.getElementById('contagem-nova-quantidade').valueAsNumber;
+            const botao = document.getElementById('contagem-variacao-salvar');
+            if (!produto || !tamanho || !Number.isInteger(quantidade) || quantidade < 0 || quantidade > 100000) {
+                mostrarToastContagem('Informe tamanho e uma quantidade inteira válida.', true);
+                return;
+            }
+            botao.disabled = true;
+            try {
+                const dados = await enviarContagemEstoque({
+                    produto_id: produto.id,
+                    cor: corTexto || null,
+                    tamanho,
+                    quantidade,
+                    modo: document.querySelector('input[name="contagem-modo"]:checked')?.value,
+                    criar_variacao: true,
+                });
+                adicionarHistoricoContagem(
+                    produto,
+                    corTexto || null,
+                    corTexto || 'Sem cor',
+                    tamanho,
+                    dados.estoque_anterior,
+                    dados.estoque_atual,
+                );
+                await carregarEstoque();
+                limparBuscaContagem();
+                mostrarToastContagem('Combinação criada e contada!');
+            } catch (erro) {
+                if (erro.status === 409) await carregarEstoque();
+                mostrarToastContagem(erro.message || 'Falha ao criar a combinação.', true);
+            } finally {
+                botao.disabled = false;
+            }
+        }
+
+        function abrirCadastroRapidoContagem() {
+            const termo = document.getElementById('contagem-busca').value.trim();
+            const codigo = document.getElementById('contagem-cadastro-codigo');
+            const nome = document.getElementById('contagem-cadastro-nome');
+            codigo.value = '';
+            nome.value = '';
+            if (termo) {
+                if (/\s/.test(termo)) nome.value = termo;
+                else codigo.value = termo;
+            }
+            document.getElementById('contagem-cadastro-preco').value = '';
+            document.getElementById('contagem-cadastro-ativo').value = 'false';
+            document.getElementById('contagem-cadastro-feedback').textContent = '';
+            document.getElementById('contagem-cadastro-variantes').replaceChildren();
+            adicionarLinhaCadastroContagem();
+            document.getElementById('modal-contagem-produto').classList.add('is-open');
+            window.setTimeout(() => (codigo.value ? nome : codigo).focus(), 40);
+        }
+
+        function fecharCadastroRapidoContagem() {
+            document.getElementById('modal-contagem-produto').classList.remove('is-open');
+        }
+
+        function adicionarLinhaCadastroContagem() {
+            const lista = document.getElementById('contagem-cadastro-variantes');
+            const linha = document.createElement('div');
+            linha.className = 'count-create-row';
+            linha.innerHTML = `<label>Cor (opcional)<input type="text" maxlength="50" data-campo="cor" placeholder="Ex.: Preto"></label>
+                <label>Tamanho<input type="text" maxlength="20" data-campo="tamanho" placeholder="Ex.: M"></label>
+                <label>Quantidade<input type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" data-campo="quantidade"></label>
+                <button type="button" class="count-create-remove" aria-label="Remover combinação">×</button>`;
+            linha.querySelector('.count-create-remove').addEventListener('click', () => {
+                linha.remove();
+                if (!lista.children.length) adicionarLinhaCadastroContagem();
+            });
+            lista.appendChild(linha);
+        }
+
+        async function salvarProdutoContagem(event) {
+            event.preventDefault();
+            const feedback = document.getElementById('contagem-cadastro-feedback');
+            const botao = document.getElementById('contagem-cadastro-salvar');
+            const linhas = Array.from(document.querySelectorAll('#contagem-cadastro-variantes .count-create-row'));
+            const variantesPorCor = new Map();
+            try {
+                for (const linha of linhas) {
+                    const cor = linha.querySelector('[data-campo="cor"]').value.trim() || null;
+                    const tamanho = linha.querySelector('[data-campo="tamanho"]').value.trim();
+                    const quantidade = linha.querySelector('[data-campo="quantidade"]').valueAsNumber;
+                    if (!tamanho || !Number.isInteger(quantidade) || quantidade < 0 || quantidade > 100000) {
+                        throw new Error('Preencha tamanho e uma quantidade inteira válida em cada linha.');
+                    }
+                    const chave = (cor || '').toLocaleLowerCase('pt-BR');
+                    if (!variantesPorCor.has(chave)) variantesPorCor.set(chave, { cor, tamanhos: [] });
+                    const variante = variantesPorCor.get(chave);
+                    if (variante.tamanhos.some(item => item.nome.toLocaleLowerCase('pt-BR') === tamanho.toLocaleLowerCase('pt-BR'))) {
+                        throw new Error(`O tamanho ${tamanho} está repetido para a cor ${cor || 'Sem cor'}.`);
+                    }
+                    variante.tamanhos.push({ nome: tamanho, quantidade });
+                }
+                if (!linhas.length || variantesPorCor.size === 0) {
+                    throw new Error('Adicione ao menos uma combinação de cor e tamanho.');
+                }
+            } catch (erro) {
+                feedback.textContent = erro.message;
+                return;
+            }
+
+            botao.disabled = true;
+            feedback.textContent = '';
+            try {
+                const resposta = await fetch('/api/admin/estoque/contagem/produto', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        codigo: document.getElementById('contagem-cadastro-codigo').value.trim(),
+                        nome: document.getElementById('contagem-cadastro-nome').value.trim(),
+                        preco: document.getElementById('contagem-cadastro-preco').value,
+                        ativo: document.getElementById('contagem-cadastro-ativo').value === 'true',
+                        variantes: Array.from(variantesPorCor.values()),
+                    }),
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) {
+                    const erro = new Error(dados.mensagem || 'Não foi possível cadastrar o produto.');
+                    erro.status = resposta.status;
+                    throw erro;
+                }
+                for (const variante of dados.variantes) {
+                    for (const tamanho of variante.tamanhos) {
+                        adicionarHistoricoContagem(
+                            { id: dados.produto_id, codigo: dados.codigo, nome: dados.nome },
+                            variante.cor,
+                            variante.cor || 'Sem cor',
+                            tamanho.nome,
+                            0,
+                            tamanho.estoque,
+                        );
+                    }
+                }
+                await carregarEstoque();
+                fecharCadastroRapidoContagem();
+                limparBuscaContagem();
+                mostrarToastContagem('Produto cadastrado e estoque contado!');
+            } catch (erro) {
+                feedback.textContent = erro.message || 'Falha ao cadastrar o produto.';
+            } finally {
+                botao.disabled = false;
+            }
+        }
+
         function renderizarHistoricoContagem() {
             const lista = document.getElementById('contagem-historico');
             if (!historicoContagem.length) {
@@ -1491,63 +1800,6 @@
                 <div><strong>${escaparHtml(item.codigo)} · ${escaparHtml(item.nome)}</strong><small>${escaparHtml(item.corNome)} / ${escaparHtml(item.tamanho)} · ${item.anterior} → ${item.atual} un.</small></div>
                 <button type="button" onclick="desfazerContagem(${indice})" ${item.desfeito ? 'disabled' : ''}>${item.desfeito ? 'Desfeito' : 'Desfazer'}</button>
             </article>`).join('');
-        }
-
-        async function salvarContagemRapida(event) {
-            event.preventDefault();
-            const produto = produtoContagemSelecionado;
-            const variante = varianteSelecionadaContagem();
-            const tamanhoNome = document.getElementById('contagem-tamanho').value;
-            const quantidade = document.getElementById('contagem-quantidade').valueAsNumber;
-            const itemTamanho = (variante?.tamanhos || []).find(item => String(item.nome).toLocaleLowerCase('pt-BR') === tamanhoNome.toLocaleLowerCase('pt-BR'));
-            if (!produto || !variante || !itemTamanho || !Number.isInteger(quantidade) || quantidade < 0 || quantidade > 100000) {
-                mostrarToastContagem('Informe um produto, tamanho e quantidade válidos.', true);
-                return;
-            }
-            const modo = document.querySelector('input[name="contagem-modo"]:checked')?.value;
-            const botao = document.getElementById('contagem-confirmar');
-            botao.disabled = true;
-            try {
-                const resposta = await fetch('/api/admin/estoque/contagem', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        produto_id: produto.id,
-                        cor: variante.cor ?? null,
-                        tamanho: tamanhoNome,
-                        quantidade,
-                        modo,
-                        estoque_esperado: Number(itemTamanho.estoque) || 0,
-                    }),
-                });
-                const dados = await resposta.json();
-                if (!resposta.ok || !dados.sucesso) {
-                    const erro = new Error(dados.mensagem || 'Não foi possível salvar a contagem.');
-                    erro.status = resposta.status;
-                    throw erro;
-                }
-                historicoContagem.unshift({
-                    produtoId: produto.id,
-                    codigo: produto.codigo || 'Sem referência',
-                    nome: produto.nome || 'Produto',
-                    cor: variante.cor ?? null,
-                    corNome: variante.cor_nome || variante.cor || 'Sem cor',
-                    tamanho: tamanhoNome,
-                    anterior: dados.estoque_anterior,
-                    atual: dados.estoque_atual,
-                    desfeito: false,
-                });
-                historicoContagem = historicoContagem.slice(0, 20);
-                renderizarHistoricoContagem();
-                await carregarEstoque();
-                limparBuscaContagem();
-                mostrarToastContagem('Salvo!');
-            } catch (erro) {
-                if (erro.status === 409) await carregarEstoque();
-                mostrarToastContagem(erro.message || 'Falha ao salvar a contagem.', true);
-            } finally {
-                botao.disabled = false;
-            }
         }
 
         async function desfazerContagem(indice) {

@@ -1549,6 +1549,9 @@ def api_admin_contagem_rapida():
     modo = dados.get('modo')
     tamanho_valor = dados.get('tamanho')
     cor = dados.get('cor')
+    criar_variacao = dados.get('criar_variacao', False)
+    if not isinstance(criar_variacao, bool):
+        return jsonify({"sucesso": False, "mensagem": "A opção de criar variação é inválida."}), 400
     if not isinstance(modo, str) or modo not in {'substituir', 'somar'}:
         return jsonify({"sucesso": False, "mensagem": "Escolha substituir ou somar ao estoque."}), 400
     if not isinstance(tamanho_valor, str) or not tamanho_valor.strip() or len(tamanho_valor) > 20:
@@ -1556,6 +1559,8 @@ def api_admin_contagem_rapida():
     if cor is not None and (not isinstance(cor, str) or len(cor) > 50):
         return jsonify({"sucesso": False, "mensagem": "Selecione uma variação válida."}), 400
     tamanho_nome = tamanho_valor.strip()
+    if criar_variacao and estoque_esperado is not None:
+        return jsonify({"sucesso": False, "mensagem": "Uma nova variação não deve informar estoque anterior."}), 400
 
     produto = Produto.query.filter_by(id=produto_id).with_for_update().first()
     if not produto:
@@ -1571,6 +1576,19 @@ def api_admin_contagem_rapida():
          if str(item.get('nome', '')).casefold() == tamanho_nome.casefold()),
         None,
     )
+    if criar_variacao:
+        if tamanho:
+            return jsonify({"sucesso": False, "mensagem": "Essa combinação de cor e tamanho já existe."}), 409
+        if not variante:
+            variante = {'cor': normalizar_cor(cor), 'tamanhos': []}
+            variantes.append(variante)
+        tamanho = {
+            'nome': tamanho_nome,
+            'estoque': 0,
+            'preco': preco_tamanho(produto, tamanho_nome),
+        }
+        variante['tamanhos'].append(tamanho)
+
     if not tamanho:
         return jsonify({"sucesso": False, "mensagem": "A variação ou o tamanho não pertence a este produto."}), 409
 
@@ -1604,7 +1622,117 @@ def api_admin_contagem_rapida():
         "estoque_anterior": estoque_anterior,
         "estoque_atual": novo_estoque,
         "produto_id": produto.id,
+        "variacao_criada": criar_variacao,
     })
+
+
+@main_bp.route('/api/admin/estoque/contagem/produto', methods=['POST'])
+def api_admin_cadastrar_produto_contagem():
+    if not session.get('admin_logado'):
+        return jsonify({"sucesso": False, "mensagem": "Não autorizado."}), 401
+
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"sucesso": False, "mensagem": "Envie os dados do produto em formato válido."}), 400
+
+    codigo = dados.get('codigo')
+    nome = dados.get('nome')
+    if not isinstance(codigo, str) or not codigo.strip() or len(codigo.strip()) > 50:
+        return jsonify({"sucesso": False, "mensagem": "Informe uma referência com até 50 caracteres."}), 400
+    if not isinstance(nome, str) or not nome.strip() or len(nome.strip()) > 100:
+        return jsonify({"sucesso": False, "mensagem": "Informe um nome com até 100 caracteres."}), 400
+
+    try:
+        preco = Decimal(str(dados.get('preco', '')))
+    except (InvalidOperation, ValueError):
+        return jsonify({"sucesso": False, "mensagem": "Informe um preço numérico válido."}), 400
+    if not preco.is_finite() or preco <= 0 or preco > Decimal('10000000'):
+        return jsonify({"sucesso": False, "mensagem": "O preço deve ser maior que zero e menor que R$ 10.000.000."}), 400
+
+    ativo = dados.get('ativo')
+    if not isinstance(ativo, bool):
+        return jsonify({"sucesso": False, "mensagem": "Selecione se o produto ficará ativo ou inativo."}), 400
+
+    variantes_informadas = dados.get('variantes')
+    if not isinstance(variantes_informadas, list) or not variantes_informadas:
+        return jsonify({"sucesso": False, "mensagem": "Adicione ao menos uma combinação de cor, tamanho e quantidade."}), 400
+
+    variantes_por_cor = {}
+    combinacoes = set()
+    total_combinacoes = 0
+    try:
+        for variante_informada in variantes_informadas:
+            if not isinstance(variante_informada, dict):
+                raise ValueError('Há uma variação inválida.')
+            cor_informada = variante_informada.get('cor')
+            if cor_informada is not None and (
+                not isinstance(cor_informada, str) or len(cor_informada) > 50
+            ):
+                raise ValueError('Informe uma cor válida com até 50 caracteres.')
+            cor = normalizar_cor(cor_informada)
+            chave = chave_cor(cor)
+            if chave not in variantes_por_cor:
+                variantes_por_cor[chave] = {'cor': cor, 'tamanhos': []}
+
+            tamanhos_informados = variante_informada.get('tamanhos')
+            if not isinstance(tamanhos_informados, list) or not tamanhos_informados:
+                raise ValueError('Cada cor precisa ter ao menos um tamanho.')
+            for tamanho_informado in tamanhos_informados:
+                if not isinstance(tamanho_informado, dict):
+                    raise ValueError('Há um tamanho inválido.')
+                tamanho_nome = tamanho_informado.get('nome')
+                if not isinstance(tamanho_nome, str) or not tamanho_nome.strip() or len(tamanho_nome.strip()) > 20:
+                    raise ValueError('Informe um tamanho com até 20 caracteres.')
+                quantidade = inteiro_em_faixa(tamanho_informado.get('quantidade'), 'Quantidade')
+                chave_combinacao = (chave, tamanho_nome.strip().casefold())
+                if chave_combinacao in combinacoes:
+                    raise ValueError('A mesma combinação de cor e tamanho foi informada mais de uma vez.')
+                combinacoes.add(chave_combinacao)
+                total_combinacoes += 1
+                if total_combinacoes > 100:
+                    raise ValueError('O cadastro rápido aceita até 100 combinações por produto.')
+                variantes_por_cor[chave]['tamanhos'].append({
+                    'nome': tamanho_nome.strip(),
+                    'estoque': quantidade,
+                    'preco': float(preco),
+                })
+    except ValueError as erro:
+        return jsonify({"sucesso": False, "mensagem": str(erro)}), 400
+
+    try:
+        if referencia_em_uso(codigo):
+            return jsonify({"sucesso": False, "mensagem": f"A referência {codigo.strip()} já está cadastrada."}), 409
+
+        variantes = list(variantes_por_cor.values())
+        novo_produto = Produto(
+            codigo=codigo.strip(),
+            nome=re.sub(r'\s+', ' ', nome.strip()),
+            preco=float(preco),
+            grade=json.dumps(variantes[0]['tamanhos'], ensure_ascii=False),
+            cores=json.dumps([variante['cor'] for variante in variantes], ensure_ascii=False),
+            variantes=json.dumps(variantes, ensure_ascii=False),
+            etiqueta='NOVO',
+            imagem_url='img/default.jpg',
+            ativo=ativo,
+        )
+        sincronizar_estoque_legado(novo_produto, variantes)
+        db.session.add(novo_produto)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"sucesso": False, "mensagem": "Esta referência já foi cadastrada. Atualize o estoque."}), 409
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Não foi possível cadastrar um produto pela contagem rápida.')
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível cadastrar o produto."}), 500
+
+    return jsonify({
+        "sucesso": True,
+        "produto_id": novo_produto.id,
+        "codigo": novo_produto.codigo,
+        "nome": novo_produto.nome,
+        "variantes": variantes,
+    }), 201
 
 
 @main_bp.route('/api/admin/produtos/cadastrar', methods=['POST'])
