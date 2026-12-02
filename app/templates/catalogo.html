@@ -9,9 +9,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=34">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=36">
 </head>
-<body class="catalog-page">
+<body class="catalog-page storefront-page">
+    <img class="site-watermark" src="{{ url_for('static', filename='img/fitnessclub-watermark.png') }}" alt="" aria-hidden="true" draggable="false">
+    <div class="storefront-content">
 
     <!-- Cabeçalho Principal -->
     <header class="main-header">
@@ -63,26 +65,25 @@
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <p class="hero-kicker">FITNESS CLUB</p>
-            <h1>Vista sua<br>melhor versão.</h1>
-            <p class="hero-copy">Peças que acompanham o seu ritmo, com qualidade e preço direto da fábrica.</p>
+            <h1>Moda fitness<br>para ir mais longe.</h1>
+            <p class="hero-copy">Performance, conforto e estilo para treinar, viver e vender muito.</p>
             <a href="#loja" class="btn-primary">Descobrir coleção <span>→</span></a>
         </div>
     </section>
 
     <section class="quick-categories" aria-label="Categorias">
-        <a href="#loja">Conjuntos <span>↗</span></a>
-        <a href="#loja">Leggings <span>↗</span></a>
-        <a href="#loja">Tops <span>↗</span></a>
-        <a href="#loja">Casacos <span>↗</span></a>
-        <a href="#loja">Lançamentos <span>↗</span></a>
+        <a href="{{ url_for('main.catalogo', promocao='1' if somente_promocoes else none) }}#loja"{% if not categoria_atual %} aria-current="page"{% endif %}>Todos <span>↗</span></a>
+        {% for categoria in categorias_disponiveis %}
+        <a href="{{ url_for('main.catalogo', categoria=categoria.slug, promocao='1' if somente_promocoes else none) }}#loja"{% if categoria_atual == categoria.slug %} aria-current="page"{% endif %}>{{ categoria.nome }} <span>↗</span></a>
+        {% endfor %}
     </section>
 
     <section id="lancamentos" class="section-heading">
         <div>
             <p class="eyebrow">A coleção essencial</p>
-            <h2>Feita para acompanhar<br>todos os seus movimentos.</h2>
+            <h2>Feita para treinar,<br>viver e vender muito.</h2>
         </div>
-        <p>Modelagens confortáveis, acabamento premium e peças versáteis para o dia a dia e revenda.</p>
+        <p>Modelagens anatômicas, tecidos de alta compressão e acabamento premium para sua loja girar rápido.</p>
         <a class="section-heading-link" href="#loja">VER TODOS <span aria-hidden="true">→</span></a>
     </section>
 
@@ -128,7 +129,7 @@
         <!-- Componente de Paginação -->
         <div class="pagination">
             {% if produtos.has_prev %}
-                <a href="{{ url_for('main.catalogo', page=produtos.prev_num) }}#loja" class="page-link">Anterior</a>
+                <a href="{{ url_for('main.catalogo', page=produtos.prev_num, categoria=categoria_atual or none, promocao='1' if somente_promocoes else none) }}#loja" class="page-link">Anterior</a>
             {% else %}
                 <span class="page-link disabled">Anterior</span>
             {% endif %}
@@ -138,7 +139,7 @@
                     {% if page_num == produtos.page %}
                         <span class="page-link active">{{ page_num }}</span>
                     {% else %}
-                        <a href="{{ url_for('main.catalogo', page=page_num) }}#loja" class="page-link">{{ page_num }}</a>
+                        <a href="{{ url_for('main.catalogo', page=page_num, categoria=categoria_atual or none, promocao='1' if somente_promocoes else none) }}#loja" class="page-link">{{ page_num }}</a>
                     {% endif %}
                 {% else %}
                     <span class="page-link ellipsis">...</span>
@@ -146,7 +147,7 @@
             {% endfor %}
 
             {% if produtos.has_next %}
-                <a href="{{ url_for('main.catalogo', page=produtos.next_num) }}#loja" class="page-link">Próxima</a>
+                <a href="{{ url_for('main.catalogo', page=produtos.next_num, categoria=categoria_atual or none, promocao='1' if somente_promocoes else none) }}#loja" class="page-link">Próxima</a>
             {% else %}
                 <span class="page-link disabled">Próxima</span>
             {% endif %}
@@ -157,8 +158,8 @@
         <div class="promise-image" style="background-image: url('{{ url_for('static', filename=imagens_site.banner_promise) }}');"></div>
         <div class="promise-copy">
             <p class="eyebrow">Por trás da peça</p>
-            <h2>Conforto que se sente.<br>Qualidade que permanece.</h2>
-            <p>Produzimos moda jeans para quem busca estilo e qualidade. Escolha seus favoritos e monte seu pedido de atacado.</p>
+            <h2>Conforto que se sente.<br>Qualidade que fideliza.</h2>
+            <p>Produzimos moda fitness para quem busca performance, estilo e alto giro. Escolha seus favoritos e monte seu pedido de atacado.</p>
             <a class="text-link" href="#loja">Conheça a coleção <span>→</span></a>
         </div>
     </section>
@@ -168,13 +169,13 @@
         <div class="split-item" style="background-image: url('{{ url_for('static', filename=imagens_site.banner_macaquinho) }}');">
             <div class="split-content">
                 <h3>CAMPEÕES DE VENDA</h3>
-                <p>MACAQUINHOS COM ALTO GIRO E SAÍDA RÁPIDA NO SEU ESTOQUE.</p>
+                <p>Conjuntos e macaquinhos com alto giro e saída rápida no seu estoque.</p>
             </div>
         </div>
         <div class="split-item" style="background-image: url('{{ url_for('static', filename=imagens_site.banner_lounge) }}');">
             <div class="split-content">
-                <h3>LINHA CASUAL PREMIUM</h3>
-                <p>DIVERSIFIQUE SUA VITRINE COM NOSSA NOVA COLEÇÃO.</p>
+                <h3>ALTA PERFORMANCE</h3>
+                <p>Renove sua vitrine com nossa nova coleção fitness.</p>
             </div>
         </div>
     </section>
@@ -182,18 +183,13 @@
     <section class="category-section container">
         <h3 class="category-title">COMPRE POR CATEGORIA</h3>
         <div class="category-grid">
-            <div class="cat-item" style="background-image: url('{{ url_for('static', filename=imagens_site.categoria_conjuntos) }}');">
-                <span>CONJUNTOS</span>
-            </div>
-            <div class="cat-item" style="background-image: url('{{ url_for('static', filename=imagens_site.categoria_leggings) }}');">
-                <span>LEGGINGS</span>
-            </div>
-            <div class="cat-item" style="background-image: url('{{ url_for('static', filename=imagens_site.categoria_casacos) }}');">
-                <span>CASACOS</span>
-            </div>
-            <div class="cat-item" style="background-image: url('{{ url_for('static', filename=imagens_site.categoria_tops) }}');">
-                <span>TOPS</span>
-            </div>
+            {% for categoria in categorias_disponiveis %}
+            <a class="cat-item" href="{{ url_for('main.catalogo', categoria=categoria.slug, promocao='1' if somente_promocoes else none) }}#loja"
+               aria-label="Ver categoria {{ categoria.nome }}"
+               style="background-image: url('{{ url_for('static', filename=imagens_site[categoria.imagem]) }}');">
+                <span>{{ categoria.nome }}</span>
+            </a>
+            {% endfor %}
         </div>
     </section>
 
@@ -305,5 +301,6 @@
 
     <script src="{{ url_for('static', filename='catalogo.js') }}?v=6"></script>
     <script src="{{ url_for('static', filename='navigation.js') }}?v=1"></script>
+    </div>
 </body>
 </html>

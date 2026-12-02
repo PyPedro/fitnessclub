@@ -3,13 +3,22 @@ import unicodedata
 
 
 CATEGORIAS = (
+    ('conjuntos', 'Conjuntos'),
     ('calcas', 'Calças'),
     ('saias', 'Saias'),
     ('shorts', 'Shorts'),
-    ('camisas-blusas', 'Camisas / Blusas'),
-    ('vestidos-conjuntos', 'Vestidos / Conjuntos'),
+    ('tops', 'Tops'),
+    ('macaquinhos', 'Macaquinhos'),
+    ('vestidos', 'Vestidos'),
+    ('casacos', 'Casacos'),
     ('outros', 'Outros'),
 )
+
+CATEGORIA_ALIASES = {
+    'camisas-blusas': {'tops'},
+    'leggings': {'calcas'},
+    'vestidos-conjuntos': {'conjuntos', 'macaquinhos', 'vestidos'},
+}
 
 
 def _normalizar(texto):
@@ -29,11 +38,14 @@ def categoria_por_nome(nome):
         return 'outros'
 
     regras = (
-        ('vestidos-conjuntos', ('vestido', 'conjunto', 'macaquinho', 'macacao')),
+        ('macaquinhos', ('macaquinho',)),
+        ('conjuntos', ('conjunto', 'macacao', 'set')),
+        ('vestidos', ('vestido',)),
         ('calcas', ('calca', 'legging', 'pantacourt', 'cargo')),
         ('saias', ('saia', 'longuete')),
         ('shorts', ('short', 'bermuda')),
-        ('camisas-blusas', ('camisa', 'camiseta', 't-shirt', 'blusa', 'cropped', 'regata', 'top', 'body')),
+        ('tops', ('camisa', 'camiseta', 't-shirt', 'blusa', 'cropped', 'regata', 'top', 'body')),
+        ('casacos', ('casaco', 'jaqueta', 'moletom', 'corta vento')),
     )
     for categoria, termos in regras:
         if any(_contem_termo(texto, termo) for termo in termos):
@@ -44,3 +56,7 @@ def categoria_por_nome(nome):
     if _contem_termo(texto, 'midi'):
         return 'saias'
     return 'outros'
+
+
+def categorias_para_filtro(slug):
+    return CATEGORIA_ALIASES.get(slug, {slug})

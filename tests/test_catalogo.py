@@ -7,10 +7,12 @@ def test_categoria_automatica_normaliza_acentos_e_separa_palavras():
     assert categoria_por_nome('Calça Jeans Cargo') == 'calcas'
     assert categoria_por_nome('Saia Midi') == 'saias'
     assert categoria_por_nome('Bermuda feminina') == 'shorts'
-    assert categoria_por_nome('T-Shirt básica') == 'camisas-blusas'
-    assert categoria_por_nome('Vestido Midi') == 'vestidos-conjuntos'
-    assert categoria_por_nome('Conjunto Macacão') == 'vestidos-conjuntos'
-    assert categoria_por_nome('Conjunto short e blusa') == 'vestidos-conjuntos'
+    assert categoria_por_nome('T-Shirt básica') == 'tops'
+    assert categoria_por_nome('Vestido Midi') == 'vestidos'
+    assert categoria_por_nome('Conjunto Macacão') == 'conjuntos'
+    assert categoria_por_nome('Conjuntos fitness') == 'conjuntos'
+    assert categoria_por_nome('Macaquinhos fitness') == 'macaquinhos'
+    assert categoria_por_nome('Conjunto short e blusa') == 'conjuntos'
     assert categoria_por_nome('Laptop') == 'outros'
 
 
@@ -30,8 +32,14 @@ def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
     assert 'home-hero-prev' in html
     assert 'home-hero-next' in html
     assert 'home-hero-pagination' in html
-    assert 'Moda jeans<br>feita para vender.' in html
-    assert 'Qualidade direto da fábrica, grade completa e condições especiais para lojistas.' in html
+    assert 'Moda fitness<br>para ir mais longe.' in html
+    assert 'Performance, conforto e estilo para treinar, viver e vender muito.' in html
+    assert 'Modelagens anatômicas, tecidos de alta compressão e acabamento premium para sua loja girar rápido.' in html
+    assert 'Conforto que se sente.<br>Qualidade que fideliza.' in html
+    assert 'Produzimos moda fitness para quem busca performance, estilo e alto giro.' in html
+    assert 'ALTA PERFORMANCE' in html
+    assert 'site-watermark' in html
+    assert 'site-watermark' in html
     assert 'Ver Coleção Atacado' in html
     assert "alternarAbaAuth('cadastro')" in html
     assert 'Cadastrar como Lojista' in html
@@ -41,6 +49,10 @@ def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
     assert 'aria-label="Fechar destaque"' in html
     assert 'loading="eager" fetchpriority="high"' in html
     assert 'Vitrine Promoção' not in html
+
+    with app.test_client() as client:
+        logo = client.get('/static/img/fitnessclub-watermark.png')
+    assert logo.status_code == 200
 
 
 def test_hero_modal_fecha_com_backdrop_esc_e_guarda_estado_da_sessao(monkeypatch):
@@ -97,10 +109,50 @@ def test_homepage_exibe_oferta_com_preco_promocional_e_filtros_com_estoque(monke
     assert '80,00' in html
     assert html.count('class="promotion-card"') == 1
     assert 'categoria=calcas' in html
-    assert 'categoria=saias' not in html
+    assert 'categoria=saias' in html
     assert 'aria-label="Ver categoria Calças"' in html
-    assert 'aria-label="Ver categoria Saias"' not in html
+    assert 'aria-label="Ver categoria Saias"' in html
     assert 'class="cat-item" href="/?categoria=calcas#loja"' in html
+
+
+def test_catalogo_categorias_dinamicas_filtram_e_preservam_aliases(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', 'sqlite://')
+    app = create_app()
+
+    with app.app_context():
+        db.session.add_all([
+            Produto(codigo='CAT-CJ', nome='Conjuntos fitness', preco=50, etiqueta='NOVO',
+                    imagem_url='img/produto.jpg', variantes='[]'),
+            Produto(codigo='CAT-MQ', nome='Macaquinhos fitness', preco=50, etiqueta='NOVO',
+                    imagem_url='img/produto.jpg', variantes='[]'),
+            Produto(codigo='CAT-SH', nome='Short fitness', preco=50, etiqueta='NOVO',
+                    imagem_url='img/produto.jpg', variantes='[]'),
+            Produto(codigo='CAT-TOP', nome='Top fitness', preco=50, etiqueta='NOVO',
+                    imagem_url='img/produto.jpg', variantes='[]'),
+            Produto(codigo='CAT-OFF', nome='Saia inativa', preco=50, etiqueta='NOVO',
+                    imagem_url='img/produto.jpg', ativo=False, variantes='[]'),
+        ])
+        db.session.commit()
+
+    with app.test_client() as client:
+        catalogo = client.get('/catalogo')
+        shorts = client.get('/catalogo?categoria=shorts')
+        legado = client.get('/catalogo?categoria=vestidos-conjuntos')
+
+    html = catalogo.get_data(as_text=True)
+    assert catalogo.status_code == 200
+    assert 'href="/catalogo?categoria=shorts#loja"' in html
+    assert 'aria-label="Ver categoria Macaquinhos"' in html
+    assert 'aria-label="Ver categoria Saias"' not in html
+
+    shorts_html = shorts.get_data(as_text=True)
+    assert 'Short fitness' in shorts_html
+    assert 'Conjuntos fitness' not in shorts_html
+
+    legado_html = legado.get_data(as_text=True)
+    assert 'Conjuntos fitness' in legado_html
+    assert 'Macaquinhos fitness' in legado_html
+    assert 'Top fitness' not in legado_html
 
 
 def test_admin_atualiza_preco_promocional_e_api_retorna_os_campos(monkeypatch):
@@ -237,7 +289,7 @@ def test_vitrines_mostram_header_mobile_e_dots_sem_miniaturas(monkeypatch):
         assert 'class="product-gallery-dots"' in html
         assert 'class="product-thumbnail"' not in html
         assert 'class="gallery-counter"' not in html
-        assert 'Modelagens confortáveis, acabamento premium e peças versáteis para o dia a dia e revenda.' in html
+        assert 'Modelagens anatômicas, tecidos de alta compressão e acabamento premium para sua loja girar rápido.' in html
 
     assert 'evento.pointerType === \'touch\'' in script_home
     assert 'evento.pointerType === \'touch\'' in script_catalogo

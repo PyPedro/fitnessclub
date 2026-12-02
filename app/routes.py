@@ -7,7 +7,7 @@ import secrets
 from PIL import Image, ImageOps, UnidentifiedImageError
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, session, current_app, flash
 from app.models import Produto, ProdutoImagem, Usuario, Pedido, Admin, Visita, ImagemSite, ImportacaoEstoque, completar_tamanhos
-from app.category import CATEGORIAS, categoria_por_nome
+from app.category import CATEGORIAS, categorias_para_filtro, categoria_por_nome
 from app import db
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -83,24 +83,9 @@ def chave_nome_produto(nome):
     return nome.casefold().replace('  ', ' ')
 
 
-def categoria_legada_por_nome(nome):
-    texto = chave_nome_produto(nome)
-    if any(token in texto for token in ('conj', 'conjunto', 'short', 'saia', 'vest', 'set', 'colete')):
-        return 'conjuntos'
-    if any(token in texto for token in ('legging', 'calça', 'calca')):
-        return 'leggings'
-    if any(token in texto for token in ('casaco', 'jaqueta', 'moletom', 'corta vento')):
-        return 'casacos'
-    if any(token in texto for token in ('top', 'crop', 'biquini', 'sutiã', 'sutia', 'blusa')):
-        return 'tops'
-    return None
-
-
 def filtrar_por_categoria(produtos, categoria):
-    categorias_legadas = {'conjuntos', 'leggings', 'casacos', 'tops'}
-    if categoria in categorias_legadas:
-        return [produto for produto in produtos if categoria_legada_por_nome(produto.nome) == categoria]
-    return [produto for produto in produtos if categoria_por_nome(produto.nome) == categoria]
+    categorias = categorias_para_filtro(categoria)
+    return [produto for produto in produtos if categoria_por_nome(produto.nome) in categorias]
 
 
 def chave_cor(cor):
@@ -323,6 +308,33 @@ IMAGENS_SITE_PADRAO = {
     'categoria_tops': ('Categoria tops', 'img/cat_tops.jpeg'),
 }
 
+
+IMAGEM_POR_CATEGORIA = {
+    'conjuntos': 'categoria_conjuntos',
+    'calcas': 'categoria_leggings',
+    'saias': 'categoria_leggings',
+    'shorts': 'categoria_leggings',
+    'tops': 'categoria_tops',
+    'macaquinhos': 'categoria_conjuntos',
+    'vestidos': 'categoria_conjuntos',
+    'casacos': 'categoria_casacos',
+    'outros': 'categoria_casacos',
+}
+
+
+def categorias_disponiveis_para_produtos(produtos):
+    categorias_com_produtos = {categoria_por_nome(produto.nome) for produto in produtos}
+    return [
+        {
+            'slug': slug,
+            'nome': nome,
+            'imagem': IMAGEM_POR_CATEGORIA[slug],
+        }
+        for slug, nome in CATEGORIAS
+        if slug in categorias_com_produtos
+    ]
+
+
 def garantir_imagens_site():
     alterado = False
     for chave, (nome, imagem_url) in IMAGENS_SITE_PADRAO.items():
@@ -540,25 +552,7 @@ def index():
         if estoque_total(produto) > 0:
             promocoes.append(oferta)
 
-    categorias_disponiveis = [
-        {
-            'slug': slug,
-            'nome': nome,
-            'imagem': {
-                'calcas': 'categoria_leggings',
-                'saias': 'categoria_tops',
-                'shorts': 'categoria_conjuntos',
-                'camisas-blusas': 'categoria_tops',
-                'vestidos-conjuntos': 'categoria_conjuntos',
-                'outros': 'categoria_casacos',
-            }[slug],
-        }
-        for slug, nome in CATEGORIAS
-        if any(
-            estoque_total(produto) > 0 and categoria_por_nome(produto.nome) == slug
-            for produto in todos_produtos
-        )
-    ]
+    categorias_disponiveis = categorias_disponiveis_para_produtos(todos_produtos)
 
     return render_template('index.html', 
                            produtos=type('PaginaProdutos', (), {
@@ -584,7 +578,8 @@ def index():
 @main_bp.route('/catalogo')
 def catalogo():
     categoria = request.args.get('categoria', '').strip().casefold()
-    produtos = Produto.query.filter_by(ativo=True).order_by(Produto.nome.asc()).all()
+    todos_produtos = Produto.query.filter_by(ativo=True).order_by(Produto.nome.asc()).all()
+    produtos = todos_produtos
     if categoria:
         produtos = filtrar_por_categoria(produtos, categoria)
     somente_promocoes = request.args.get('promocao') == '1'
@@ -651,8 +646,8 @@ def catalogo():
         nome_usuario='',
         conjuntos_relacionados=conjuntos_relacionados,
         categoria_atual=categoria,
-        categoria_titulo='Todos em promoção' if somente_promocoes else 'Catálogo',
-        categorias_disponiveis=[{'slug': slug, 'nome': nome} for slug, nome in CATEGORIAS],
+        categoria_titulo='Todos em promoção' if somente_promocoes else next((nome for slug, nome in CATEGORIAS if slug == categoria), 'Catálogo'),
+        categorias_disponiveis=categorias_disponiveis_para_produtos(todos_produtos),
         ofertas_por_id=ofertas_por_id,
         somente_promocoes=somente_promocoes,
     )
