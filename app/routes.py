@@ -187,14 +187,7 @@ def salvar_imagens_produto(produto, arquivos):
 
     ordem = max((imagem.ordem for imagem in produto.imagens), default=-1) + 1
     for arquivo in arquivos_validos:
-        filename = secure_filename(arquivo.filename)
-        if not filename:
-            continue
-        nome_unico = f'{datetime.utcnow().strftime("%Y%m%d%H%M%S%f")}_{filename}'
-        save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], nome_unico)
-        os.makedirs(os.path.dirname(save_path), exist_ok=True)
-        salvar_imagem_otimizada(arquivo, save_path, os.path.splitext(filename)[1].lower())
-        caminho = f'uploads/{nome_unico}'
+        caminho = salvar_upload_imagem(arquivo)
         if not produto.imagem_url or produto.imagem_url == 'img/default.jpg':
             produto.imagem_url = caminho
         else:
@@ -209,12 +202,41 @@ def imagem_produto_para_url(imagem):
 
 def salvar_arquivo_imagem(arquivo):
     validar_arquivos_imagem([arquivo])
+    return salvar_upload_imagem(arquivo)
+
+
+def salvar_upload_imagem(arquivo):
     filename = secure_filename(arquivo.filename)
     extensao = os.path.splitext(filename)[1].lower()
-    nome_unico = f'{datetime.utcnow().strftime("%Y%m%d%H%M%S%f")}_{filename}'
-    save_path = os.path.join(current_app.config['UPLOAD_FOLDER'], nome_unico)
-    os.makedirs(os.path.dirname(save_path), exist_ok=True)
-    salvar_imagem_otimizada(arquivo, save_path, extensao)
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+
+    while True:
+        nome_unico = f'{secrets.token_hex(16)}{extensao}'
+        save_path = os.path.join(upload_folder, nome_unico)
+        base_path = os.path.splitext(save_path)[0]
+        variantes = (f'{base_path}.gallery.webp', f'{base_path}.thumb.webp')
+        if any(os.path.lexists(variante) for variante in variantes):
+            continue
+        try:
+            descritor = os.open(save_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o666)
+        except FileExistsError:
+            continue
+        os.close(descritor)
+        break
+
+    salvo = False
+    try:
+        salvar_imagem_otimizada(arquivo, save_path, extensao)
+        salvo = True
+    finally:
+        if not salvo:
+            for caminho in (save_path, *variantes):
+                try:
+                    os.unlink(caminho)
+                except FileNotFoundError:
+                    pass
+
     return f'uploads/{nome_unico}'
 
 

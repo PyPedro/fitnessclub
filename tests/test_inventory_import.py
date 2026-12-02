@@ -12,7 +12,7 @@ from app import create_app, db
 from app.models import ImportacaoEstoque, Pedido, Produto, ProdutoImagem, Usuario
 from scripts import importar_estoque
 from scripts.importar_estoque import criar_produto_sem_cadastro, ler_inventario, planejar_importacao
-from app.routes import chave_cor, cor_para_hex, imagem_disponivel, nome_cor, validar_arquivos_imagem, variantes_com_cor_hex
+from app.routes import chave_cor, cor_para_hex, imagem_disponivel, nome_cor, salvar_arquivo_imagem, validar_arquivos_imagem, variantes_com_cor_hex
 
 
 def test_inventario_inicial_tem_referencias_unicas_e_total_esperado():
@@ -617,6 +617,31 @@ def test_upload_jpeg_valido_e_aceito_com_stream_rebobinado():
 
     assert validar_arquivos_imagem([upload]) == [upload]
     assert upload.stream.tell() == 0
+
+
+def test_uploads_com_mesmo_nome_geram_arquivos_unicos_sem_sobrescrever(monkeypatch, tmp_path):
+    monkeypatch.setenv('DATABASE_URL', 'sqlite://')
+    tokens = iter(('repetido', 'repetido', 'novo'))
+    monkeypatch.setattr('app.routes.secrets.token_hex', lambda _: next(tokens))
+    app = create_app()
+    app.config['UPLOAD_FOLDER'] = str(tmp_path)
+
+    def arquivo_png(cor):
+        conteudo = BytesIO()
+        Image.new('RGB', (1, 1), color=cor).save(conteudo, format='PNG')
+        conteudo.seek(0)
+        return FileStorage(stream=conteudo, filename='produto.png', content_type='image/png')
+
+    with app.app_context():
+        primeira_url = salvar_arquivo_imagem(arquivo_png('red'))
+        segunda_url = salvar_arquivo_imagem(arquivo_png('blue'))
+
+    assert primeira_url == 'uploads/repetido.png'
+    assert segunda_url == 'uploads/novo.png'
+    with Image.open(tmp_path / 'repetido.png') as primeira:
+        assert primeira.getpixel((0, 0)) == (255, 0, 0)
+    with Image.open(tmp_path / 'novo.png') as segunda:
+        assert segunda.getpixel((0, 0)) == (0, 0, 255)
 
 
 def test_api_exclui_imagem_ativa_e_mantem_outra_imagem(monkeypatch):
