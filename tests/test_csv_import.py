@@ -365,4 +365,7 @@ def test_formulario_de_importacao_csv_no_painel(monkeypatch):
     assert 'Baixar modelo CSV' in html
     assert 'Importar CSV' in html
     assert "arquivo.name.toLocaleLowerCase().endsWith('.csv')" in html
-    assert "'/admin/importar-csv?formato=json' : '/api/admin/importar-estoque'" in html
+    assert 'accept=".txt,.csv,.pdf,text/plain,application/pdf"' in html
+    assert "arquivo.name.toLocaleLowerCase().endsWith('.pdf')" in html
+    assert "'/api/admin/importar-catalogo-pdf'" in html
+    assert "'/api/admin/importar-estoque'" in html

@@ -14,10 +14,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from sqlalchemy import or_, text
 from sqlalchemy.exc import IntegrityError
+from werkzeug.datastructures import FileStorage
 import requests
 import json
 import re
 from datetime import datetime, timedelta
+from app.catalogo_pdf import ler_catalogo_pdf
 
 main_bp = Blueprint('main', __name__)
 EXTENSOES_IMAGEM = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
@@ -238,6 +240,19 @@ def salvar_upload_imagem(arquivo):
                     pass
 
     return f'uploads/{nome_unico}'
+
+
+def remover_uploads_imagem(caminhos):
+    for caminho in caminhos:
+        arquivo = os.path.join(current_app.config['UPLOAD_FOLDER'], os.path.basename(caminho))
+        base = os.path.splitext(arquivo)[0]
+        for caminho_arquivo in (arquivo, f'{base}.gallery.webp', f'{base}.thumb.webp'):
+            try:
+                os.unlink(caminho_arquivo)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                current_app.logger.exception('Não foi possível remover uma imagem temporária do catálogo.')
 
 
 def validar_arquivos_imagem(arquivos):
@@ -1156,6 +1171,91 @@ def api_admin_importar_estoque():
         "produtos": resultado.get('produtos', 0),
         "importada": resultado.get('importada', True),
     })
+
+
+@main_bp.route('/api/admin/importar-catalogo-pdf', methods=['POST'])
+def api_admin_importar_catalogo_pdf():
+    if not session.get('admin_logado'):
+        return jsonify({"sucesso": False, "mensagem": "Não autorizado."}), 401
+
+    arquivo = request.files.get('arquivo')
+    if arquivo is None or not arquivo.filename:
+        return jsonify({"sucesso": False, "mensagem": "Selecione o PDF do catálogo."}), 400
+    if not arquivo.filename.casefold().endswith('.pdf'):
+        return jsonify({"sucesso": False, "mensagem": "Envie um arquivo PDF do catálogo."}), 400
+
+    try:
+        itens = ler_catalogo_pdf(arquivo.stream.read())
+    except ValueError as erro:
+        return jsonify({"sucesso": False, "mensagem": str(erro)}), 400
+
+    referencias = [item['referencia'] for item in itens]
+    existentes = {
+        produto.codigo.strip()
+        for produto in Produto.query.filter(db.func.trim(Produto.codigo).in_(referencias)).all()
+        if produto.codigo
+    }
+    novos = [item for item in itens if item['referencia'] not in existentes]
+    if not novos:
+        return jsonify({
+            "sucesso": True,
+            "mensagem": f'Nenhum produto novo. {len(itens)} referência(s) já cadastrada(s) foram mantidas sem alterações.',
+            "produtos": 0,
+            "ignorados": len(itens),
+        })
+
+    imagens_salvas = []
+    try:
+        for item in novos:
+            upload = FileStorage(
+                stream=io.BytesIO(item['imagem']),
+                filename=f"{item['referencia']}.{item['extensao']}",
+            )
+            imagem_url = salvar_arquivo_imagem(upload)
+            imagens_salvas.append(imagem_url)
+            db.session.add(Produto(
+                codigo=item['referencia'],
+                nome=item['nome'],
+                preco=0,
+                etiqueta='NOVO',
+                imagem_url=imagem_url,
+                grade='[]',
+                cores='[]',
+                variantes='[]',
+                estoque_p=0,
+                estoque_m=0,
+                estoque_g=0,
+                estoque_gg=0,
+            ))
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        remover_uploads_imagem(imagens_salvas)
+        return jsonify({
+            "sucesso": False,
+            "mensagem": "Uma ou mais referências já foram cadastradas durante a importação. Atualize o catálogo e tente novamente.",
+        }), 409
+    except ValueError as erro:
+        db.session.rollback()
+        remover_uploads_imagem(imagens_salvas)
+        return jsonify({"sucesso": False, "mensagem": str(erro)}), 400
+    except Exception:
+        db.session.rollback()
+        remover_uploads_imagem(imagens_salvas)
+        current_app.logger.exception('Erro técnico ao importar catálogo PDF.')
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível importar o catálogo PDF."}), 500
+
+    ignorados = len(itens) - len(novos)
+    return jsonify({
+        "sucesso": True,
+        "mensagem": (
+            f'Catálogo importado: {len(novos)} produto(s) adicionado(s), '
+            f'{ignorados} já existente(s) ignorado(s). Preço e estoque iniciados em zero.'
+        ),
+        "produtos": len(novos),
+        "ignorados": ignorados,
+    })
+
 
 @main_bp.route('/api/admin/imagens-site')
 def api_admin_imagens_site():

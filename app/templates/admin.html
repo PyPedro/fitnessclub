@@ -411,12 +411,13 @@
             <h2 style="margin: 0; font-size: 18px; font-weight: 700;">Catálogo e Grade Física</h2>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <input id="arquivo-importacao-lote" type="file" accept=".txt,.csv,text/plain" aria-label="Arquivo de inventário" style="display: none;" />
+                    <input id="arquivo-importacao-lote" type="file" accept=".txt,.csv,.pdf,text/plain,application/pdf" aria-label="Arquivo de inventário ou catálogo PDF" style="display: none;" />
                     <button class="btn-primary btn-outline" onclick="document.getElementById('arquivo-importacao-lote').click()">📥 Importação em lote</button>
                     <a href="{{ url_for('main.baixar_modelo_csv') }}" download="modelo-importacao-estoque.csv" class="btn-primary btn-outline" style="text-decoration: none;">⬇️ Baixar modelo CSV</a>
                 </div>
                 <button class="btn-primary" onclick="document.getElementById('modalNovoProduto').style.display='flex'">+ Novo Produto</button>
             </div>
+            <p class="mt-2 text-sm text-slate-600">A importação em lote aceita arquivos de estoque TXT/CSV ou catálogo PDF com uma referência, nome e foto por página.</p>
         </div>
         <div class="mb-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <h3 class="mb-1 text-sm font-semibold text-slate-900">Importar produtos por CSV</h3>
@@ -1318,12 +1319,21 @@
                 inputArquivo?.click();
                 return;
             }
-            if (!confirm('Deseja importar o cadastro em lote com a grade de estoque atual?')) return;
-            const formData = new FormData();
             const arquivo = inputArquivo.files[0];
+            const ehPdf = arquivo.name.toLocaleLowerCase().endsWith('.pdf');
+            const confirmacao = ehPdf
+                ? 'Importar o catálogo PDF? Produtos novos serão criados com preço e estoque zerados; referências existentes serão mantidas sem alterações.'
+                : 'Deseja importar o cadastro em lote com a grade de estoque atual?';
+            if (!confirm(confirmacao)) return;
+            const formData = new FormData();
             const ehCsv = arquivo.name.toLocaleLowerCase().endsWith('.csv');
             formData.append('arquivo', arquivo);
-            fetch(ehCsv ? '/admin/importar-csv?formato=json' : '/api/admin/importar-estoque', {
+            const urlImportacao = ehCsv
+                ? '/admin/importar-csv?formato=json'
+                : ehPdf
+                    ? '/api/admin/importar-catalogo-pdf'
+                    : '/api/admin/importar-estoque';
+            fetch(urlImportacao, {
                 method: 'POST',
                 body: formData
             })
