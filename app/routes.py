@@ -298,27 +298,31 @@ def gerar_variantes_imagem(caminho):
         miniatura.save(f'{os.path.splitext(caminho)[0]}.thumb.webp', 'WEBP', quality=72, method=5)
 
 IMAGENS_SITE_PADRAO = {
-    'banner_hero': ('Banner principal', 'img/banner_hero1.jpeg'),
-    'banner_promise': ('Banner da seção de qualidade', 'img/banner_macaquinho.jpeg'),
-    'banner_macaquinho': ('Banner de macaquinhos', 'img/banner_macaquinho.jpeg'),
-    'banner_lounge': ('Banner da linha casual', 'img/banner_lounge.jpeg'),
-    'categoria_conjuntos': ('Categoria conjuntos', 'img/cat_conjuntos.jpeg'),
-    'categoria_leggings': ('Categoria leggings', 'img/cat_leggings.jpeg'),
-    'categoria_casacos': ('Categoria casacos', 'img/cat_casacos.jpeg'),
-    'categoria_tops': ('Categoria tops', 'img/cat_tops.jpeg'),
+    'banner_hero': ('Banner inicial - Slide 1', 'img/banner_hero1.jpeg'),
+    'banner_promise': ('Imagem institucional - Por trás da peça', 'img/banner_macaquinho.jpeg'),
+    'banner_lounge': ('Banner inicial - Slide 2', 'img/banner_lounge.jpeg'),
+    'banner_macaquinho': ('Banner inicial - Slide 3', 'img/banner_macaquinho.jpeg'),
+    'categoria_conjuntos': ('Categoria - Conjuntos', 'img/cat_conjuntos.jpeg'),
+    'categoria_leggings': ('Categoria - Calças', 'img/cat_leggings.jpeg'),
+    'categoria_casacos': ('Categoria - Casacos', 'img/cat_casacos.jpeg'),
+    'categoria_tops': ('Categoria - Tops', 'img/cat_tops.jpeg'),
+    'categoria_saias': ('Categoria - Saias', 'img/cat_leggings.jpeg'),
+    'categoria_shorts': ('Categoria - Shorts', 'img/cat_leggings.jpeg'),
+    'categoria_macaquinhos': ('Categoria - Macaquinhos', 'img/cat_conjuntos.jpeg'),
+    'categoria_vestidos': ('Categoria - Vestidos', 'img/cat_conjuntos.jpeg'),
+    'categoria_outros': ('Categoria - Outros', 'img/cat_casacos.jpeg'),
 }
-
 
 IMAGEM_POR_CATEGORIA = {
     'conjuntos': 'categoria_conjuntos',
     'calcas': 'categoria_leggings',
-    'saias': 'categoria_leggings',
-    'shorts': 'categoria_leggings',
+    'saias': 'categoria_saias',
+    'shorts': 'categoria_shorts',
     'tops': 'categoria_tops',
-    'macaquinhos': 'categoria_conjuntos',
-    'vestidos': 'categoria_conjuntos',
+    'macaquinhos': 'categoria_macaquinhos',
+    'vestidos': 'categoria_vestidos',
     'casacos': 'categoria_casacos',
-    'outros': 'categoria_casacos',
+    'outros': 'categoria_outros',
 }
 
 
@@ -338,8 +342,12 @@ def categorias_disponiveis_para_produtos(produtos):
 def garantir_imagens_site():
     alterado = False
     for chave, (nome, imagem_url) in IMAGENS_SITE_PADRAO.items():
-        if not ImagemSite.query.filter_by(chave=chave).first():
+        imagem = ImagemSite.query.filter_by(chave=chave).first()
+        if not imagem:
             db.session.add(ImagemSite(chave=chave, nome=nome, imagem_url=imagem_url))
+            alterado = True
+        elif imagem.nome != nome:
+            imagem.nome = nome
             alterado = True
     if alterado:
         db.session.commit()

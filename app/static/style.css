@@ -397,15 +397,6 @@ body.hero-modal-open { overflow: hidden; }
     margin: 42px auto;
 }
 
-.category-title {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-align: left;
-    margin-bottom: 30px;
-    color: var(--text-main);
-}
-
 .category-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -424,26 +415,6 @@ body.hero-modal-open { overflow: hidden; }
     overflow: hidden;
     cursor: pointer;
     text-decoration: none;
-}
-
-.cat-item::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.28);
-    transition: background 0.2s;
-}
-
-.cat-item:hover::after {
-    background: rgba(0, 0, 0, 0.5);
-}
-
-.cat-item span {
-    color: #fff;
-    z-index: 2;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 2px;
 }
 
 /* Gaveta do Carrinho */
@@ -1036,7 +1007,6 @@ body { background: var(--bg-main); font-family: 'DM Sans', sans-serif; }
 .split-banners { max-width: 1320px; margin: 12px auto 68px; padding: 0 34px; height: 290px; }
 .split-item { padding: 28px; }
 .category-section { margin: 42px auto 80px; }
-.category-title { font-size: 14px; }
 .cat-item { border-radius: 0; }
 footer { margin-top: 0 !important; background: #1c1c1a !important; border: 0 !important; color: #fff; }
 footer h3 { color: #fff !important; }

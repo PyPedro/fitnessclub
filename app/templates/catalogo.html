@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=36">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=37">
 </head>
 <body class="catalog-page storefront-page">
     <img class="site-watermark" src="{{ url_for('static', filename='img/fitnessclub-watermark.png') }}" alt="" aria-hidden="true" draggable="false">
@@ -61,14 +61,8 @@
     </header>
 
     <!-- Banner Principal -->
-    <section id="inicio" class="hero-section" style="background-image: url('{{ url_for('static', filename=imagens_site.banner_hero) }}');">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <p class="hero-kicker">FITNESS CLUB</p>
-            <h1>Moda fitness<br>para ir mais longe.</h1>
-            <p class="hero-copy">Performance, conforto e estilo para treinar, viver e vender muito.</p>
-            <a href="#loja" class="btn-primary">Descobrir coleção <span>→</span></a>
-        </div>
+    <section id="inicio" class="hero-section" role="img" aria-label="Banner da Fitness Club"
+             style="background-image: url('{{ url_for('static', filename=imagens_site.banner_hero) }}');">
     </section>
 
     <section class="quick-categories" aria-label="Categorias">
@@ -181,13 +175,11 @@
     </section>
 
     <section class="category-section container">
-        <h3 class="category-title">COMPRE POR CATEGORIA</h3>
         <div class="category-grid">
             {% for categoria in categorias_disponiveis %}
             <a class="cat-item" href="{{ url_for('main.catalogo', categoria=categoria.slug, promocao='1' if somente_promocoes else none) }}#loja"
                aria-label="Ver categoria {{ categoria.nome }}"
                style="background-image: url('{{ url_for('static', filename=imagens_site[categoria.imagem]) }}');">
-                <span>{{ categoria.nome }}</span>
             </a>
             {% endfor %}
         </div>

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=36">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=37">
 </head>
 <body class="home-page storefront-page">
     <img class="site-watermark" src="{{ url_for('static', filename='img/fitnessclub-watermark.png') }}" alt="" aria-hidden="true" draggable="false">
@@ -51,6 +51,15 @@
                     <span>Buscar</span>
             </a>
 
+            {% if not usuario_logado %}
+            <a href="#" onclick="abrirAuthModal(); alternarAbaAuth('cadastro'); return false;" class="nav-icon-link account-trigger" aria-label="Cadastro de lojista">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </a>
+            {% endif %}
+
             <!-- Menu de Usuário -->
             {% if usuario_logado %}
                 <a href="/logout" class="nav-icon-link account-trigger" style="color: var(--brand-purple); font-weight: 700;">
@@ -76,7 +85,7 @@
 
     <!-- Banner Principal -->
     <div id="homeHeroModal" class="home-hero-modal" hidden>
-    <section id="inicio" class="hero-section home-hero-section" role="dialog" aria-modal="true" aria-labelledby="home-hero-title" aria-roledescription="carrossel" aria-label="Campanhas Fitness Club">
+    <section id="inicio" class="hero-section home-hero-section" role="dialog" aria-modal="true" aria-roledescription="carrossel" aria-label="Campanhas Fitness Club">
         <button type="button" class="home-hero-close" aria-label="Fechar destaque">×</button>
         <div class="home-hero-slides" aria-live="off">
             <div class="home-hero-slide is-active" role="img" aria-label="Campanha principal Fitness Club">
@@ -87,15 +96,6 @@
             </div>
             <div class="home-hero-slide" role="img" aria-label="Campanha da coleção em destaque" aria-hidden="true">
                 <img class="home-hero-image" src="{{ url_for('static', filename=imagens_site.banner_macaquinho) }}" alt="">
-            </div>
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-content home-hero-content">
-            <h1 id="home-hero-title">Moda fitness<br>para ir mais longe.</h1>
-            <p class="hero-copy">Performance, conforto e estilo para treinar, viver e vender muito.</p>
-            <div class="hero-actions">
-                <a href="#loja" class="hero-cta hero-cta-primary">Ver Coleção Atacado <span aria-hidden="true">→</span></a>
-                <a href="#" class="hero-cta hero-cta-secondary" onclick="abrirAuthModal(); alternarAbaAuth('cadastro'); return false;">Cadastrar como Lojista</a>
             </div>
         </div>
         <div class="home-hero-controls" aria-label="Controles das campanhas">
@@ -272,13 +272,11 @@
     </section>
 
     <section class="category-section container">
-        <h3 class="category-title">COMPRE POR CATEGORIA</h3>
         <div class="category-grid">
             {% for categoria in categorias_disponiveis %}
             <a class="cat-item" href="{{ url_for('main.index', categoria=categoria.slug, promocao='1' if somente_promocoes else none) }}#loja"
                aria-label="Ver categoria {{ categoria.nome }}"
                style="background-image: url('{{ url_for('static', filename=imagens_site[categoria.imagem]) }}');">
-                <span>{{ categoria.nome }}</span>
             </a>
             {% endfor %}
         </div>

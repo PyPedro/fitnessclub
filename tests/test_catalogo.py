@@ -1,6 +1,10 @@
+from io import BytesIO
+
+from PIL import Image
+
 from app import create_app, db
 from app.category import categoria_por_nome
-from app.models import Produto, ProdutoImagem, Visita
+from app.models import ImagemSite, Produto, ProdutoImagem, Visita
 
 
 def test_categoria_automatica_normaliza_acentos_e_separa_palavras():
@@ -16,7 +20,7 @@ def test_categoria_automatica_normaliza_acentos_e_separa_palavras():
     assert categoria_por_nome('Laptop') == 'outros'
 
 
-def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
+def test_homepage_hero_exibe_apenas_imagens_e_controles(monkeypatch):
     monkeypatch.setenv('DATABASE_URL', 'sqlite://')
     app = create_app()
 
@@ -29,20 +33,17 @@ def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
     assert 'aria-label="Campanha principal Fitness Club"' in html
     assert 'aria-label="Campanha da coleção casual"' in html
     assert 'aria-label="Campanha da coleção em destaque"' in html
+    assert 'home-hero-image' in html
+    assert 'home-hero-content' not in html
+    assert 'Moda fitness<br>para ir mais longe.' not in html
+    assert 'Ver Coleção Atacado' not in html
+    assert 'Cadastrar como Lojista' not in html
+    assert 'aria-label="Cadastro de lojista"' in html
+    assert "alternarAbaAuth('cadastro')" in html
     assert 'home-hero-prev' in html
     assert 'home-hero-next' in html
     assert 'home-hero-pagination' in html
-    assert 'Moda fitness<br>para ir mais longe.' in html
-    assert 'Performance, conforto e estilo para treinar, viver e vender muito.' in html
-    assert 'Modelagens anatômicas, tecidos de alta compressão e acabamento premium para sua loja girar rápido.' in html
-    assert 'Conforto que se sente.<br>Qualidade que fideliza.' in html
-    assert 'Produzimos moda fitness para quem busca performance, estilo e alto giro.' in html
-    assert 'ALTA PERFORMANCE' in html
     assert 'site-watermark' in html
-    assert 'site-watermark' in html
-    assert 'Ver Coleção Atacado' in html
-    assert "alternarAbaAuth('cadastro')" in html
-    assert 'Cadastrar como Lojista' in html
     assert 'hero-slider.js' in html
     assert 'id="homeHeroModal" class="home-hero-modal" hidden' in html
     assert 'aria-modal="true"' in html
@@ -53,6 +54,41 @@ def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
     with app.test_client() as client:
         logo = client.get('/static/img/fitnessclub-watermark.png')
     assert logo.status_code == 200
+
+
+def test_imagens_do_banner_e_categorias_podem_ser_atualizadas_no_admin(monkeypatch, tmp_path):
+    monkeypatch.setenv('DATABASE_URL', 'sqlite://')
+    app = create_app()
+    app.config['UPLOAD_FOLDER'] = str(tmp_path)
+    imagem_png = BytesIO()
+    Image.new('RGB', (4, 4), color='red').save(imagem_png, format='PNG')
+    conteudo_imagem = imagem_png.getvalue()
+
+    with app.test_client() as client:
+        with client.session_transaction() as sessao:
+            sessao['admin_logado'] = True
+
+        imagens = client.get('/api/admin/imagens-site').get_json()
+        chaves = {imagem['chave'] for imagem in imagens}
+        assert {'banner_hero', 'banner_lounge', 'banner_macaquinho'} <= chaves
+        assert {
+            'categoria_conjuntos', 'categoria_leggings', 'categoria_saias',
+            'categoria_shorts', 'categoria_tops', 'categoria_macaquinhos',
+            'categoria_vestidos', 'categoria_casacos', 'categoria_outros',
+        } <= chaves
+
+        for chave in ('banner_hero', 'categoria_saias'):
+            resposta = client.post(
+                f'/api/admin/imagens-site/{chave}',
+                data={'imagem': (BytesIO(conteudo_imagem), f'{chave}.png')},
+                content_type='multipart/form-data',
+            )
+            assert resposta.status_code == 200
+            assert resposta.get_json()['sucesso'] is True
+
+    with app.app_context():
+        assert ImagemSite.query.filter_by(chave='banner_hero').first().imagem_url.startswith('uploads/')
+        assert ImagemSite.query.filter_by(chave='categoria_saias').first().imagem_url.startswith('uploads/')
 
 
 def test_hero_modal_fecha_com_backdrop_esc_e_guarda_estado_da_sessao(monkeypatch):
@@ -113,6 +149,9 @@ def test_homepage_exibe_oferta_com_preco_promocional_e_filtros_com_estoque(monke
     assert 'aria-label="Ver categoria Calças"' in html
     assert 'aria-label="Ver categoria Saias"' in html
     assert 'class="cat-item" href="/?categoria=calcas#loja"' in html
+    assert 'COMPRE POR CATEGORIA' not in html
+    assert '<span>Calças</span>' not in html
+    assert '<span>Saias</span>' not in html
 
 
 def test_catalogo_categorias_dinamicas_filtram_e_preservam_aliases(monkeypatch):
@@ -144,6 +183,9 @@ def test_catalogo_categorias_dinamicas_filtram_e_preservam_aliases(monkeypatch):
     assert 'href="/catalogo?categoria=shorts#loja"' in html
     assert 'aria-label="Ver categoria Macaquinhos"' in html
     assert 'aria-label="Ver categoria Saias"' not in html
+    assert 'COMPRE POR CATEGORIA' not in html
+    assert '<span>Macaquinhos</span>' not in html
+    assert 'Moda fitness<br>para ir mais longe.' not in html
 
     shorts_html = shorts.get_data(as_text=True)
     assert 'Short fitness' in shorts_html
