@@ -66,6 +66,8 @@ def test_checkout_convidado_cria_pedido_promocional_visivel_no_kanban(monkeypatc
         pedidos = client.get('/api/admin/pedidos').get_json()
         assert len(pedidos) == 1
         assert pedidos[0]['status'] == 'ABERTO'
+        assert pedidos[0]['origem'] == 'SITE'
+        assert pedidos[0]['forma_pagamento'] is None
         assert pedidos[0]['cliente'] == 'Cliente convidado'
         assert pedidos[0]['whatsapp'] == '81999999999'
         assert pedidos[0]['total'] == 550
@@ -186,7 +188,11 @@ def test_migracao_aditiva_preserva_pedidos_legados(monkeypatch, tmp_path):
         pedido = Pedido.query.get(1)
         status = pedido.status
         nome_cliente = pedido.cliente_nome
+        origem = pedido.origem
+        desconto = pedido.desconto
 
-    assert {'cliente_nome', 'cliente_whatsapp'}.issubset(colunas)
+    assert {'cliente_nome', 'cliente_whatsapp', 'origem', 'forma_pagamento', 'desconto'}.issubset(colunas)
     assert status == 'ABERTO'
     assert nome_cliente is None
+    assert origem == 'SITE'
+    assert desconto == 0

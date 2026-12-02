@@ -106,6 +106,12 @@ def create_app():
                 conexao.execute(text('ALTER TABLE pedido ADD COLUMN cliente_nome VARCHAR(100)'))
             if 'cliente_whatsapp' not in colunas_pedido:
                 conexao.execute(text('ALTER TABLE pedido ADD COLUMN cliente_whatsapp VARCHAR(20)'))
+            if 'origem' not in colunas_pedido:
+                conexao.execute(text("ALTER TABLE pedido ADD COLUMN origem VARCHAR(20) NOT NULL DEFAULT 'SITE'"))
+            if 'forma_pagamento' not in colunas_pedido:
+                conexao.execute(text('ALTER TABLE pedido ADD COLUMN forma_pagamento VARCHAR(50)'))
+            if 'desconto' not in colunas_pedido:
+                conexao.execute(text('ALTER TABLE pedido ADD COLUMN desconto FLOAT NOT NULL DEFAULT 0'))
 
         colunas_produto = {coluna['name'] for coluna in inspect(db.engine).get_columns('produto')}
         with db.engine.begin() as conexao:

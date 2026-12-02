@@ -80,6 +80,7 @@
         .k-card-title { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; }
         .k-card-whatsapp { display: inline-block; margin: -4px 0 10px; color: #15803d; font-size: 11px; font-weight: 700; text-decoration: none; }
         .k-card-whatsapp:hover { text-decoration: underline; }
+        .k-card-source { display: inline-block; margin: -4px 0 10px; padding: 4px 7px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 9px; font-weight: 800; }
         .k-card-items { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.6; padding-left: 18px; }
         .k-card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 10px; font-size: 11px; color: var(--text-muted); }
         .k-card-footer strong { color: var(--text-main); font-size: 13px; font-weight: 800; }
@@ -202,7 +203,161 @@
         .admin-nav-backdrop { display: none; }
         .table-container tbody tr[ data-empty="true"] { text-align: center; }
         .order-items-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+        .count-page { width: min(100%, 760px); margin: 0 auto; padding-bottom: 24px; }
+        .count-page-header { margin-bottom: 16px; }
+        .count-page-header h2 { margin: 0; font-size: 20px; font-weight: 800; }
+        .count-page-header p { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; }
+        .count-panel { margin-bottom: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .count-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
+        .count-mode legend { margin-bottom: 8px; font-size: 12px; font-weight: 800; }
+        .count-mode label { min-height: 60px; display: flex; align-items: flex-start; gap: 9px; padding: 11px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; cursor: pointer; }
+        #contagem-cor-wrap[hidden], #pdv-cor-wrap[hidden] { display: none; }
+        .count-mode input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--brand-blue); }
+        .count-mode strong, .count-mode small { display: block; }
+        .count-mode strong { font-size: 12px; }
+        .count-mode small { margin-top: 3px; color: var(--text-muted); font-size: 10px; line-height: 1.4; }
+        .count-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 8px; }
+        .count-search-row input { width: 100%; min-width: 0; min-height: 54px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; font: inherit; font-size: 16px; }
+        .count-search-row input:focus, .count-fields select:focus, .count-quantity input:focus { outline: 2px solid rgba(37,99,235,.22); border-color: var(--brand-blue); }
+        .count-clear { min-width: 54px; min-height: 54px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; color: var(--text-main); font-size: 22px; cursor: pointer; }
+        .count-results { display: grid; gap: 7px; margin-top: 10px; }
+        .count-result { width: 100%; min-height: 68px; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: 9px; background: #fff; text-align: left; cursor: pointer; }
+        .count-result:hover, .count-result:focus-visible { border-color: #93c5fd; background: #f8fbff; }
+        .count-result img, .count-result-placeholder { width: 48px; height: 52px; border-radius: 6px; background: #f1f5f9; object-fit: cover; }
+        .count-result-placeholder { display: grid; place-items: center; color: var(--text-muted); }
+        .count-result-info { min-width: 0; }
+        .count-result-info strong, .count-result-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .count-result-info strong { font-size: 12px; }
+        .count-result-info small { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+        .count-result-stock { color: var(--brand-blue); font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .count-empty { padding: 12px 4px; color: var(--text-muted); font-size: 12px; text-align: center; }
+        .count-selected { display: none; }
+        .count-selected.is-visible { display: block; }
+        .count-product-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .count-product-heading img, .count-product-placeholder { width: 56px; height: 62px; flex: 0 0 auto; border-radius: 7px; background: #f1f5f9; object-fit: cover; }
+        .count-product-placeholder { display: grid; place-items: center; color: var(--text-muted); }
+        .count-product-heading h3 { margin: 0; font-size: 15px; font-weight: 800; }
+        .count-product-heading p { margin: 4px 0 0; color: var(--text-muted); font-size: 11px; }
+        .count-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .count-fields label { display: grid; gap: 6px; color: var(--text-main); font-size: 11px; font-weight: 700; }
+        .count-fields select { width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+        .count-current { margin: 12px 0; padding: 10px 12px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; font-size: 12px; }
+        .count-current strong { font-size: 15px; }
+        .count-quantity { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; align-items: center; }
+        .count-quantity button { min-width: 56px; min-height: 56px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; color: var(--text-main); font-size: 24px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+        .count-quantity input { width: 100%; min-width: 0; min-height: 56px; border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 24px; font-weight: 800; text-align: center; }
+        .count-confirm { width: 100%; min-height: 54px; justify-content: center; margin-top: 12px; font-size: 14px; }
+        .count-history { display: grid; gap: 7px; }
+        .count-history-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+        .count-history-item div { min-width: 0; }
+        .count-history-item strong, .count-history-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .count-history-item strong { font-size: 11px; }
+        .count-history-item small { margin-top: 3px; color: var(--text-muted); font-size: 10px; }
+        .count-history-item button { min-width: 72px; min-height: 40px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--brand-blue); font-size: 11px; font-weight: 700; cursor: pointer; }
+        .count-history-item button:disabled { color: var(--success); cursor: default; }
+        .count-toast { position: fixed; z-index: 1200; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); left: 16px; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 12px 16px; border-radius: 9px; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,.2); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .16s, transform .16s; }
+        .count-toast.is-visible { opacity: 1; transform: translateY(0); }
+        .count-toast.is-error { background: #b91c1c; }
+        .pdv-page { width: min(100%, 1120px); margin: 0 auto; padding-bottom: 110px; }
+        .pdv-page-header { margin-bottom: 14px; }
+        .pdv-page-header h2 { margin: 0; font-size: 20px; font-weight: 800; }
+        .pdv-page-header p { margin: 5px 0 0; color: var(--text-muted); font-size: 12px; }
+        .pdv-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+        .pdv-main { display: grid; align-content: start; gap: 12px; min-width: 0; }
+        .pdv-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+        .pdv-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 7px; }
+        .pdv-search-row input { width: 100%; min-width: 0; min-height: 48px; padding: 11px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; font-size: 16px; }
+        .pdv-search-row input:focus, .pdv-fields input:focus, .pdv-fields select:focus, .pdv-full-field input:focus, .pdv-full-field select:focus, .pdv-stepper input:focus { outline: 2px solid rgba(37,99,235,.22); border-color: var(--brand-blue); }
+        .pdv-clear { min-width: 48px; min-height: 48px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; font-size: 21px; cursor: pointer; }
+        .pdv-results { display: grid; gap: 7px; margin-top: 9px; }
+        .pdv-result { width: 100%; min-height: 67px; display: grid; grid-template-columns: 45px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 7px; border: 1px solid var(--border); border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }
+        .pdv-result:hover, .pdv-result:focus-visible { border-color: #93c5fd; background: #f8fbff; }
+        .pdv-result img, .pdv-result-placeholder { width: 45px; height: 50px; border-radius: 6px; background: #f1f5f9; object-fit: cover; }
+        .pdv-result-placeholder { display: grid; place-items: center; color: var(--text-muted); }
+        .pdv-result-info { min-width: 0; }
+        .pdv-result-info strong, .pdv-result-info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pdv-result-info strong { font-size: 12px; }
+        .pdv-result-info small { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+        .pdv-result-data { text-align: right; white-space: nowrap; }
+        .pdv-result-data strong, .pdv-result-data small { display: block; }
+        .pdv-result-data strong { color: #047857; font-size: 12px; }
+        .pdv-result-data small { margin-top: 3px; color: var(--text-muted); font-size: 9px; }
+        .pdv-empty { padding: 12px 4px; color: var(--text-muted); font-size: 12px; text-align: center; }
+        .pdv-selected { display: none; }
+        .pdv-selected.is-visible { display: block; }
+        .pdv-product-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .pdv-product-heading img, .pdv-product-placeholder { width: 54px; height: 60px; flex: 0 0 auto; border-radius: 7px; background: #f1f5f9; object-fit: cover; }
+        .pdv-product-placeholder { display: grid; place-items: center; color: var(--text-muted); }
+        .pdv-product-heading strong, .pdv-product-heading small { display: block; }
+        .pdv-product-heading strong { font-size: 14px; }
+        .pdv-product-heading small { margin-top: 4px; color: var(--text-muted); font-size: 10px; }
+        .pdv-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .pdv-fields label, .pdv-full-field { display: grid; gap: 5px; color: var(--text-main); font-size: 11px; font-weight: 700; }
+        .pdv-fields select, .pdv-fields input, .pdv-full-field input, .pdv-full-field select { width: 100%; min-width: 0; min-height: 44px; padding: 9px; border: 1px solid var(--border); border-radius: 7px; background: #fff; font: inherit; font-size: 13px; }
+        .pdv-stock-price { display: flex; justify-content: space-between; gap: 10px; margin: 10px 0; color: var(--text-muted); font-size: 11px; }
+        .pdv-stock-price strong { color: #047857; font-size: 14px; }
+        .pdv-add-row { display: grid; grid-template-columns: minmax(132px, .75fr) minmax(0, 1.25fr); gap: 8px; }
+        .pdv-stepper { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; gap: 5px; }
+        .pdv-stepper button { min-height: 46px; border: 1px solid var(--border); border-radius: 7px; background: #f8fafc; font-size: 21px; cursor: pointer; touch-action: manipulation; }
+        .pdv-stepper input { min-height: 46px; text-align: center; font-size: 18px; font-weight: 800; }
+        .pdv-add-button, .pdv-finalize { min-height: 46px; justify-content: center; }
+        .pdv-cart-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+        .pdv-cart-heading h3, .pdv-checkout h3 { margin: 0; font-size: 14px; font-weight: 800; }
+        .pdv-cart { display: grid; gap: 7px; }
+        .pdv-cart-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+        .pdv-cart-row img, .pdv-cart-placeholder { width: 44px; height: 50px; border-radius: 5px; background: #f1f5f9; object-fit: cover; }
+        .pdv-cart-placeholder { display: grid; place-items: center; color: var(--text-muted); }
+        .pdv-cart-description { min-width: 0; }
+        .pdv-cart-description strong, .pdv-cart-description small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pdv-cart-description strong { font-size: 11px; }
+        .pdv-cart-description small { margin-top: 3px; color: var(--text-muted); font-size: 9px; }
+        .pdv-cart-controls { display: flex; align-items: center; gap: 4px; }
+        .pdv-cart-controls button { min-width: 36px; min-height: 36px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--brand-blue); font-weight: 800; cursor: pointer; }
+        .pdv-cart-controls button:last-child { color: var(--danger); }
+        .pdv-cart-controls span { min-width: 18px; text-align: center; font-size: 11px; font-weight: 800; }
+        .pdv-checkout { display: grid; gap: 12px; }
+        .pdv-total-lines { display: grid; gap: 7px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .pdv-total-lines > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 12px; }
+        .pdv-total-lines strong { color: var(--text-main); }
+        .pdv-total-lines .pdv-total { color: var(--text-main); font-size: 14px; font-weight: 800; }
+        .pdv-total-lines .pdv-total strong { color: var(--brand-blue); font-size: 20px; }
+        .pdv-discount-fields { grid-template-columns: minmax(0, 1fr) 90px; }
+        .pdv-client-fields { display: grid; gap: 9px; }
+        .pdv-finalize { width: 100%; }
+        .pdv-mobile-summary { position: fixed; z-index: 900; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 12px; display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,.98); box-shadow: 0 8px 26px rgba(15,23,42,.2); }
+        .pdv-mobile-summary.is-active { display: flex; }
+        .pdv-mobile-summary div { display: grid; gap: 3px; }
+        .pdv-mobile-summary small { color: var(--text-muted); font-size: 10px; }
+        .pdv-mobile-summary strong { font-size: 16px; }
+        .pdv-mobile-summary .btn-primary { min-height: 46px; justify-content: center; }
+        .pdv-completed-content { width: min(480px, 100%); }
+        .pdv-receipt { margin: 14px 0; padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: #f8fafc; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .pdv-completed-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pdv-completed-actions .btn-primary { min-height: 44px; justify-content: center; }
+        @media (max-width: 520px) {
+            .pdv-fields { grid-template-columns: 1fr; }
+            .pdv-add-row { grid-template-columns: 1fr; }
+            .pdv-add-button { width: 100%; }
+            .pdv-completed-actions { grid-template-columns: 1fr; }
+        }
+        @media (min-width: 760px) {
+            .pdv-page { padding-bottom: 24px; }
+            .pdv-layout { grid-template-columns: minmax(0, 1.5fr) minmax(290px, .8fr); gap: 16px; }
+            .pdv-card { padding: 18px; }
+            .pdv-checkout { position: sticky; top: 16px; }
+            .pdv-mobile-summary { display: none; }
+        }
+        @media (max-width: 520px) {
+            .count-mode { grid-template-columns: 1fr; }
+            .count-fields { grid-template-columns: 1fr; }
+            .count-panel { padding: 13px; }
+            .count-page-header h2 { font-size: 18px; }
+        }
         @media (min-width: 700px) {
+            .count-page { padding-top: 4px; }
+            .count-panel { padding: 20px; }
+            .count-mode label { min-height: 66px; padding: 13px; }
+        }
             .stock-product-summary { grid-template-columns: 28px minmax(64px, 100px) minmax(0, 1fr) 18px; padding: 13px 16px; }
             .stock-product-meta { margin-top: 3px; text-align: left; }
             .stock-product-desktop-meta { display: block; }
@@ -337,6 +492,8 @@
         <button class="nav-tab active" onclick="switchPage('dashboard', this)">📊 Dashboard</button>
         <button class="nav-tab" onclick="switchPage('pedidos', this)">🛒 Pedidos (Expedição)</button>
         <button class="nav-tab" onclick="switchPage('estoque', this)">📦 Estoque</button>
+        <button id="tab-count" class="nav-tab" onclick="switchPage('contagem-rapida', this); focarBuscaContagem()">⚡ Contagem Rápida</button>
+        <button id="tab-pdv" class="nav-tab" onclick="switchPage('pdv', this); focarBuscaPdv()">🧾 PDV / Venda Direta</button>
         <button class="nav-tab" onclick="switchPage('imagens-site', this); carregarImagensSite();">🖼️ Imagens do site</button>
         <button class="nav-tab" onclick="switchPage('relatorios', this)">📈 Relatórios</button>
         <button class="nav-tab" onclick="switchPage('usuarios', this); carregarUsuarios();">👥 Usuários</button>
@@ -410,6 +567,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
             <h2 style="margin: 0; font-size: 18px; font-weight: 700;">Catálogo e Grade Física</h2>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn-primary btn-outline" onclick="switchPage('contagem-rapida', document.getElementById('tab-count')); focarBuscaContagem()">⚡ Contagem Rápida</button>
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <input id="arquivo-importacao-lote" type="file" accept=".txt,.csv,.pdf,text/plain,application/pdf" aria-label="Arquivo de inventário ou catálogo PDF" style="display: none;" />
                     <button class="btn-primary btn-outline" onclick="document.getElementById('arquivo-importacao-lote').click()">📥 Importação em lote</button>
@@ -454,6 +612,176 @@
         </div>
         <p id="estoque-sem-resultados" class="stock-empty" hidden>Nenhum produto cadastrado.</p>
     </div>
+
+    <div id="page-contagem-rapida" class="page-section">
+        <main class="count-page">
+            <header class="count-page-header">
+                <h2>Contagem Rápida</h2>
+                <p>Busque pelo nome ou referência, conte a variação e siga para o próximo produto.</p>
+            </header>
+            <section class="count-panel" aria-label="Busca e modo de contagem">
+                <fieldset class="count-mode">
+                    <legend>Modo de contagem</legend>
+                    <label>
+                        <input type="radio" name="contagem-modo" value="substituir" checked>
+                        <span><strong>Substituir estoque</strong><small>Define o saldo como a quantidade contada.</small></span>
+                    </label>
+                    <label>
+                        <input type="radio" name="contagem-modo" value="somar">
+                        <span><strong>Somar ao estoque</strong><small>Adiciona a quantidade informada ao saldo.</small></span>
+                    </label>
+                </fieldset>
+                <div class="count-search-row">
+                    <input id="contagem-busca" type="search" placeholder="Buscar por referência ou nome" autocomplete="off" autofocus oninput="buscarProdutoContagem()" aria-label="Buscar produto por referência ou nome" aria-controls="contagem-resultados">
+                    <button class="count-clear" type="button" onclick="limparBuscaContagem()" aria-label="Limpar busca">×</button>
+                </div>
+                <div id="contagem-resultados" class="count-results" role="listbox" aria-live="polite">
+                    <p class="count-empty">Digite para encontrar um produto.</p>
+                </div>
+            </section>
+
+            <section id="contagem-selecionado" class="count-panel count-selected" aria-label="Quantidade a contar">
+                <div class="count-product-heading" id="contagem-produto-cabecalho"></div>
+                <form onsubmit="salvarContagemRapida(event)">
+                    <div class="count-fields">
+                        <label id="contagem-cor-wrap">Cor
+                            <select id="contagem-cor" onchange="atualizarTamanhosContagem()"></select>
+                        </label>
+                        <label>Tamanho
+                            <select id="contagem-tamanho" onchange="atualizarEstoqueContagem()"></select>
+                        </label>
+                    </div>
+                    <p class="count-current">Estoque atual nesta variação: <strong id="contagem-estoque-atual">0</strong></p>
+                    <div class="count-quantity">
+                        <button type="button" onclick="ajustarQuantidadeContagem(-1)" aria-label="Diminuir quantidade">−</button>
+                        <input id="contagem-quantidade" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" aria-label="Quantidade contada">
+                        <button type="button" onclick="ajustarQuantidadeContagem(1)" aria-label="Aumentar quantidade">+</button>
+                    </div>
+                    <button id="contagem-confirmar" class="btn-primary count-confirm" type="submit">Confirmar</button>
+                </form>
+            </section>
+
+            <section class="count-panel" aria-labelledby="contagem-historico-titulo">
+                <h3 id="contagem-historico-titulo" style="margin: 0 0 10px; font-size: 13px; font-weight: 800;">Últimos itens contados nesta sessão</h3>
+                <div id="contagem-historico" class="count-history">
+                    <p class="count-empty">Nenhum item contado nesta sessão.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="page-pdv" class="page-section">
+        <main class="pdv-page">
+            <header class="pdv-page-header">
+                <h2>PDV / Venda Direta</h2>
+                <p>Registre vendas presenciais ou pelo WhatsApp. O estoque e o pedido são atualizados juntos.</p>
+            </header>
+            <div class="pdv-layout">
+                <div class="pdv-main">
+                    <section class="pdv-card" aria-label="Busca de produtos">
+                        <div class="pdv-search-row">
+                            <input id="pdv-busca" type="search" placeholder="Buscar por referência ou nome" autocomplete="off" oninput="buscarProdutoPdv()" aria-label="Buscar produto por referência ou nome" aria-controls="pdv-resultados">
+                            <button type="button" class="pdv-clear" onclick="limparBuscaPdv()" aria-label="Limpar busca">×</button>
+                        </div>
+                        <div id="pdv-resultados" class="pdv-results" role="listbox" aria-live="polite">
+                            <p class="pdv-empty">Digite para encontrar um produto.</p>
+                        </div>
+                    </section>
+
+                    <section id="pdv-selecionado" class="pdv-card pdv-selected" aria-label="Selecionar variação e quantidade">
+                        <div id="pdv-produto-cabecalho" class="pdv-product-heading"></div>
+                        <div class="pdv-fields">
+                            <label id="pdv-cor-wrap">Cor
+                                <select id="pdv-cor" onchange="atualizarTamanhosPdv()"></select>
+                            </label>
+                            <label>Tamanho
+                                <select id="pdv-tamanho" onchange="atualizarDisponibilidadePdv()"></select>
+                            </label>
+                        </div>
+                        <div class="pdv-stock-price">
+                            <span id="pdv-preco"></span>
+                            <span id="pdv-disponivel"></span>
+                        </div>
+                        <div class="pdv-add-row">
+                            <div class="pdv-stepper">
+                                <button type="button" onclick="ajustarQuantidadePdv(-1)" aria-label="Diminuir quantidade">−</button>
+                                <input id="pdv-quantidade" type="number" inputmode="numeric" min="1" max="1000" step="1" value="1" aria-label="Quantidade a adicionar">
+                                <button type="button" onclick="ajustarQuantidadePdv(1)" aria-label="Aumentar quantidade">+</button>
+                            </div>
+                            <button type="button" class="btn-primary pdv-add-button" onclick="adicionarItemPdv()">Adicionar ao carrinho</button>
+                        </div>
+                    </section>
+
+                    <section class="pdv-card" aria-labelledby="pdv-carrinho-titulo">
+                        <div class="pdv-cart-heading">
+                            <h3 id="pdv-carrinho-titulo">Carrinho da venda</h3>
+                            <span id="pdv-pecas" class="stock-count">0 peças</span>
+                        </div>
+                        <div id="pdv-carrinho" class="pdv-cart">
+                            <p class="pdv-empty">Nenhum item adicionado.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="pdv-card pdv-checkout" aria-label="Resumo e finalização da venda">
+                    <h3>Resumo e pagamento</h3>
+                    <div class="pdv-total-lines">
+                        <div><span>Subtotal</span><strong id="pdv-subtotal">R$ 0,00</strong></div>
+                        <div><span>Desconto</span><strong id="pdv-desconto-resumo">R$ 0,00</strong></div>
+                        <div class="pdv-total"><span>Total</span><strong id="pdv-total">R$ 0,00</strong></div>
+                    </div>
+                    <div class="pdv-fields pdv-discount-fields">
+                        <label>Desconto
+                            <input id="pdv-desconto-valor" type="number" inputmode="decimal" min="0" step="0.01" value="0" oninput="atualizarResumoPdv()">
+                        </label>
+                        <label>Tipo
+                            <select id="pdv-desconto-tipo" onchange="atualizarResumoPdv()">
+                                <option value="valor">R$</option>
+                                <option value="percentual">%</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="pdv-full-field">Forma de pagamento
+                        <select id="pdv-forma-pagamento">
+                            <option value="pix">Pix</option>
+                            <option value="dinheiro">Dinheiro</option>
+                            <option value="cartao_credito">Cartão de Crédito</option>
+                            <option value="cartao_debito">Cartão de Débito</option>
+                            <option value="link_outro">Link / Outro</option>
+                        </select>
+                    </label>
+                    <div class="pdv-client-fields">
+                        <label class="pdv-full-field">Cliente (opcional)
+                            <input id="pdv-cliente-nome" type="text" maxlength="100" placeholder="Venda Balcão">
+                        </label>
+                        <label class="pdv-full-field">WhatsApp (opcional)
+                            <input id="pdv-cliente-whatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="(00) 00000-0000">
+                        </label>
+                    </div>
+                    <button id="pdv-finalizar" type="button" class="btn-primary pdv-finalize" onclick="finalizarVendaPdv()">Finalizar Venda</button>
+                </aside>
+            </div>
+        </main>
+    </div>
+    <div id="pdv-confirmacao" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pdv-confirmacao-titulo">
+        <div class="modal-content pdv-completed-content">
+            <button type="button" class="modal-close" onclick="fecharConfirmacaoPdv()" aria-label="Fechar confirmação">×</button>
+            <h2 id="pdv-confirmacao-titulo" style="margin: 0; font-size: 19px; font-weight: 800;">Venda concluída</h2>
+            <p style="margin: 5px 0 0; color: var(--text-muted); font-size: 12px;">Pedido registrado e estoque atualizado.</p>
+            <pre id="pdv-recibo" class="pdv-receipt"></pre>
+            <div class="pdv-completed-actions">
+                <button type="button" class="btn-primary btn-outline" onclick="copiarResumoPdv()">Copiar resumo</button>
+                <button type="button" class="btn-primary btn-outline" onclick="enviarResumoPdvWhatsApp()">Enviar no WhatsApp</button>
+                <button type="button" class="btn-primary" style="grid-column: 1 / -1;" onclick="novaVendaPdv()">Nova Venda</button>
+            </div>
+        </div>
+    </div>
+    <div id="pdv-barra-fixa" class="pdv-mobile-summary">
+        <div><small id="pdv-resumo-pecas">0 peças</small><strong id="pdv-total-fixo">R$ 0,00</strong></div>
+        <button type="button" class="btn-primary" onclick="finalizarVendaPdv()">Finalizar Venda</button>
+    </div>
+    <div id="contagem-toast" class="count-toast" role="status" aria-live="polite"></div>
+    <div id="pdv-toast" class="count-toast" role="status" aria-live="polite"></div>
 
     <!-- PÁGINA 4: IMAGENS DO SITE -->
     <div id="page-imagens-site" class="page-section">
@@ -624,6 +952,7 @@
                 <div><span style="color: var(--text-muted); width: 80px; display: inline-block;">WhatsApp:</span> <a id="detalhe_whatsapp" target="_blank" rel="noopener noreferrer"></a></div>
                 <div><span style="color: var(--text-muted); width: 80px; display: inline-block;">Endereço:</span> <strong id="detalhe_endereco"></strong></div>
                 <div><span style="color: var(--text-muted); width: 80px; display: inline-block;">Logística:</span> <strong id="detalhe_frete_tipo"></strong></div>
+                <div id="detalhe-pdv-wrap" hidden><span style="color: var(--text-muted); width: 80px; display: inline-block;">Origem:</span> <strong>PDV · Paga / Concluída</strong><br><span style="color: var(--text-muted); width: 80px; display: inline-block;">Pagamento:</span> <strong id="detalhe-pdv-pagamento"></strong><br><span style="color: var(--text-muted); width: 80px; display: inline-block;">Desconto:</span> <strong id="detalhe-pdv-desconto"></strong></div>
             </div>
 
             <table class="order-items-table">
@@ -673,11 +1002,19 @@
         let produtosSelecionados = new Set();
         let idsDescontoAtual = [];
         let acaoEstoqueZeroAtual = '';
+        let produtoContagemSelecionado = null;
+        let historicoContagem = [];
+        let temporizadorToastContagem = null;
+        let produtoPdvSelecionado = null;
+        let carrinhoPdv = [];
+        let resumoVendaPdv = '';
+        let temporizadorToastPdv = null;
 
         function switchPage(pageId, tab) {
             document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
             document.getElementById('page-' + pageId).classList.add('active');
+            document.getElementById('pdv-barra-fixa')?.classList.toggle('is-active', pageId === 'pdv');
             tab?.classList.add('active');
             document.getElementById('admin-nav').classList.remove('is-open');
             const toggle = document.querySelector('.mobile-nav-toggle');
@@ -746,6 +1083,7 @@
                     let cardHtml = `
                         <div class="kanban-card ${p.status}" onclick="abrirModalPedido(${p.id})">
                             <div class="k-card-title">${escaparHtml(p.cliente)}</div>
+                            ${p.origem === 'PDV' ? `<span class="k-card-source">PDV · Paga · ${escaparHtml(p.forma_pagamento || 'Pagamento direto')}</span>` : ''}
                             ${telefoneWhatsApp.length >= 12 ? `<a class="k-card-whatsapp" href="https://wa.me/${telefoneWhatsApp}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WhatsApp ${escaparHtml(p.whatsapp)}</a>` : ''}
                             ${itensHtml}
                             <div class="k-card-footer">
@@ -855,6 +1193,12 @@
             }
             document.getElementById('detalhe_endereco').innerText = p.endereco || 'Retirada Física / A combinar';
             document.getElementById('detalhe_frete_tipo').innerText = p.frete_tipo || 'Não selecionado';
+            const detalhesPdv = document.getElementById('detalhe-pdv-wrap');
+            detalhesPdv.hidden = p.origem !== 'PDV';
+            if (p.origem === 'PDV') {
+                document.getElementById('detalhe-pdv-pagamento').innerText = p.forma_pagamento || 'Não informado';
+                document.getElementById('detalhe-pdv-desconto').innerText = formatarMoedaPdv(p.desconto);
+            }
             document.getElementById('detalhe_data').innerText = p.atualizado;
             document.getElementById('detalhe_status').innerText = p.status;
             
@@ -1027,6 +1371,573 @@
             const mensagem = document.getElementById('estoque-sem-resultados');
             mensagem.hidden = total > 0;
             mensagem.textContent = termo ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado.';
+        }
+
+        function focarBuscaContagem() {
+            window.setTimeout(() => document.getElementById('contagem-busca')?.focus(), 40);
+        }
+
+        function imagemContagemUrl(caminho) {
+            if (!caminho) return '';
+            const partes = String(caminho).replace(/\\/g, '/').replace(/^\/+/, '').split('/');
+            if (!partes.length || partes.some(parte => !parte || parte === '.' || parte === '..')) return '';
+            return '/static/' + partes.map(parte => encodeURIComponent(parte)).join('/');
+        }
+
+        function buscarProdutoContagem() {
+            const termo = document.getElementById('contagem-busca').value.trim().toLocaleLowerCase('pt-BR');
+            const resultados = document.getElementById('contagem-resultados');
+            produtoContagemSelecionado = null;
+            document.getElementById('contagem-selecionado').classList.remove('is-visible');
+            if (!termo) {
+                resultados.innerHTML = '<p class="count-empty">Digite para encontrar um produto.</p>';
+                return;
+            }
+            const encontrados = Object.values(bancoDeProdutos)
+                .filter(produto => `${produto.codigo || ''} ${produto.nome || ''}`.toLocaleLowerCase('pt-BR').includes(termo))
+                .sort((a, b) => {
+                    const codigoA = String(a.codigo || '').toLocaleLowerCase('pt-BR');
+                    const codigoB = String(b.codigo || '').toLocaleLowerCase('pt-BR');
+                    const ordemA = codigoA === termo ? 0 : codigoA.startsWith(termo) ? 1 : 2;
+                    const ordemB = codigoB === termo ? 0 : codigoB.startsWith(termo) ? 1 : 2;
+                    return ordemA - ordemB || codigoA.localeCompare(codigoB, 'pt-BR');
+                })
+                .slice(0, 10);
+            if (!encontrados.length) {
+                resultados.innerHTML = '<p class="count-empty">Nenhum produto encontrado.</p>';
+                return;
+            }
+            resultados.innerHTML = encontrados.map(produto => {
+                const url = imagemContagemUrl(produto.imagem_url);
+                const imagem = url
+                    ? `<img src="${escaparHtml(url)}" alt="" loading="lazy">`
+                    : '<span class="count-result-placeholder" aria-hidden="true">📦</span>';
+                return `<button type="button" class="count-result" role="option" aria-selected="false" onclick="selecionarProdutoContagem(${Number(produto.id)})">
+                    ${imagem}
+                    <span class="count-result-info"><strong>${escaparHtml(produto.codigo || 'Sem referência')} · ${escaparHtml(produto.nome || '')}</strong><small>${(produto.variantes || []).length} ${(produto.variantes || []).length === 1 ? 'cor' : 'cores'}</small></span>
+                    <span class="count-result-stock">${estoqueTotalProduto(produto)} un.</span>
+                </button>`;
+            }).join('');
+        }
+
+        function selecionarProdutoContagem(id) {
+            const produto = bancoDeProdutos[id];
+            if (!produto) return;
+            produtoContagemSelecionado = produto;
+            const imagemUrl = imagemContagemUrl(produto.imagem_url);
+            const cabecalho = document.getElementById('contagem-produto-cabecalho');
+            cabecalho.innerHTML = `${imagemUrl ? `<img src="${escaparHtml(imagemUrl)}" alt="" loading="lazy">` : '<span class="count-product-placeholder" aria-hidden="true">📦</span>'}
+                <span><h3>${escaparHtml(produto.nome || 'Produto')}</h3><p>Referência ${escaparHtml(produto.codigo || 'não informada')}</p></span>`;
+            const seletorCor = document.getElementById('contagem-cor');
+            const variantes = produto.variantes || [];
+            seletorCor.replaceChildren(...variantes.map((variante, indice) => new Option(variante.cor_nome || variante.cor || 'Sem cor', String(indice))));
+            document.getElementById('contagem-cor-wrap').hidden = variantes.length <= 1;
+            document.getElementById('contagem-selecionado').classList.add('is-visible');
+            atualizarTamanhosContagem();
+            document.getElementById('contagem-quantidade').value = '0';
+            document.getElementById('contagem-quantidade').focus();
+        }
+
+        function varianteSelecionadaContagem() {
+            if (!produtoContagemSelecionado) return null;
+            const indice = Number(document.getElementById('contagem-cor').value || 0);
+            return (produtoContagemSelecionado.variantes || [])[indice] || null;
+        }
+
+        function atualizarTamanhosContagem() {
+            const variante = varianteSelecionadaContagem();
+            const seletorTamanho = document.getElementById('contagem-tamanho');
+            const tamanhos = variante?.tamanhos || [];
+            seletorTamanho.replaceChildren(...tamanhos.map(item => new Option(item.nome, item.nome)));
+            atualizarEstoqueContagem();
+        }
+
+        function atualizarEstoqueContagem() {
+            const variante = varianteSelecionadaContagem();
+            const nomeTamanho = document.getElementById('contagem-tamanho').value;
+            const item = (variante?.tamanhos || []).find(tamanho => String(tamanho.nome).toLocaleLowerCase('pt-BR') === nomeTamanho.toLocaleLowerCase('pt-BR'));
+            document.getElementById('contagem-estoque-atual').textContent = Number(item?.estoque) || 0;
+        }
+
+        function ajustarQuantidadeContagem(delta) {
+            const input = document.getElementById('contagem-quantidade');
+            input.value = String(Math.max(0, Math.min(100000, (Number(input.value) || 0) + delta)));
+        }
+
+        function limparBuscaContagem() {
+            document.getElementById('contagem-busca').value = '';
+            produtoContagemSelecionado = null;
+            document.getElementById('contagem-selecionado').classList.remove('is-visible');
+            document.getElementById('contagem-resultados').innerHTML = '<p class="count-empty">Digite para encontrar um produto.</p>';
+            focarBuscaContagem();
+        }
+
+        function mostrarToastContagem(mensagem, erro = false) {
+            const toast = document.getElementById('contagem-toast');
+            toast.textContent = mensagem;
+            toast.classList.toggle('is-error', erro);
+            toast.classList.add('is-visible');
+            window.clearTimeout(temporizadorToastContagem);
+            temporizadorToastContagem = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+        }
+
+        function renderizarHistoricoContagem() {
+            const lista = document.getElementById('contagem-historico');
+            if (!historicoContagem.length) {
+                lista.innerHTML = '<p class="count-empty">Nenhum item contado nesta sessão.</p>';
+                return;
+            }
+            lista.innerHTML = historicoContagem.map((item, indice) => `<article class="count-history-item">
+                <div><strong>${escaparHtml(item.codigo)} · ${escaparHtml(item.nome)}</strong><small>${escaparHtml(item.corNome)} / ${escaparHtml(item.tamanho)} · ${item.anterior} → ${item.atual} un.</small></div>
+                <button type="button" onclick="desfazerContagem(${indice})" ${item.desfeito ? 'disabled' : ''}>${item.desfeito ? 'Desfeito' : 'Desfazer'}</button>
+            </article>`).join('');
+        }
+
+        async function salvarContagemRapida(event) {
+            event.preventDefault();
+            const produto = produtoContagemSelecionado;
+            const variante = varianteSelecionadaContagem();
+            const tamanhoNome = document.getElementById('contagem-tamanho').value;
+            const quantidade = document.getElementById('contagem-quantidade').valueAsNumber;
+            const itemTamanho = (variante?.tamanhos || []).find(item => String(item.nome).toLocaleLowerCase('pt-BR') === tamanhoNome.toLocaleLowerCase('pt-BR'));
+            if (!produto || !variante || !itemTamanho || !Number.isInteger(quantidade) || quantidade < 0 || quantidade > 100000) {
+                mostrarToastContagem('Informe um produto, tamanho e quantidade válidos.', true);
+                return;
+            }
+            const modo = document.querySelector('input[name="contagem-modo"]:checked')?.value;
+            const botao = document.getElementById('contagem-confirmar');
+            botao.disabled = true;
+            try {
+                const resposta = await fetch('/api/admin/estoque/contagem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        produto_id: produto.id,
+                        cor: variante.cor ?? null,
+                        tamanho: tamanhoNome,
+                        quantidade,
+                        modo,
+                        estoque_esperado: Number(itemTamanho.estoque) || 0,
+                    }),
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) {
+                    const erro = new Error(dados.mensagem || 'Não foi possível salvar a contagem.');
+                    erro.status = resposta.status;
+                    throw erro;
+                }
+                historicoContagem.unshift({
+                    produtoId: produto.id,
+                    codigo: produto.codigo || 'Sem referência',
+                    nome: produto.nome || 'Produto',
+                    cor: variante.cor ?? null,
+                    corNome: variante.cor_nome || variante.cor || 'Sem cor',
+                    tamanho: tamanhoNome,
+                    anterior: dados.estoque_anterior,
+                    atual: dados.estoque_atual,
+                    desfeito: false,
+                });
+                historicoContagem = historicoContagem.slice(0, 20);
+                renderizarHistoricoContagem();
+                await carregarEstoque();
+                limparBuscaContagem();
+                mostrarToastContagem('Salvo!');
+            } catch (erro) {
+                if (erro.status === 409) await carregarEstoque();
+                mostrarToastContagem(erro.message || 'Falha ao salvar a contagem.', true);
+            } finally {
+                botao.disabled = false;
+            }
+        }
+
+        async function desfazerContagem(indice) {
+            const item = historicoContagem[indice];
+            if (!item || item.desfeito) return;
+            const botao = document.querySelectorAll('.count-history-item button')[indice];
+            if (botao) botao.disabled = true;
+            try {
+                const resposta = await fetch('/api/admin/estoque/contagem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        produto_id: item.produtoId,
+                        cor: item.cor,
+                        tamanho: item.tamanho,
+                        quantidade: item.anterior,
+                        modo: 'substituir',
+                        estoque_esperado: item.atual,
+                    }),
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) {
+                    const erro = new Error(dados.mensagem || 'Não foi possível desfazer a contagem.');
+                    erro.status = resposta.status;
+                    throw erro;
+                }
+                item.desfeito = true;
+                renderizarHistoricoContagem();
+                await carregarEstoque();
+                mostrarToastContagem('Contagem desfeita.');
+            } catch (erro) {
+                if (erro.status === 409) await carregarEstoque();
+                if (botao) botao.disabled = false;
+                mostrarToastContagem(erro.message || 'Falha ao desfazer a contagem.', true);
+            }
+        }
+
+        function formatarMoedaPdv(valor) {
+            return `R$ ${Number(valor || 0).toFixed(2).replace('.', ',')}`;
+        }
+
+        function precoPdv(produto, tamanho) {
+            const precos = (produto.variantes || []).flatMap(variante =>
+                (variante.tamanhos || []).map(item => Number(item.preco) || Number(produto.preco) || 0)
+            );
+            const precoOriginal = Math.min(...(precos.length ? precos : [Number(produto.preco) || 0]));
+            const precoPromocional = Number(produto.preco_promocional);
+            const promocaoAtiva = produto.em_promocao && produto.preco_promocional != null
+                && Number.isFinite(precoPromocional) && precoPromocional < precoOriginal;
+            return promocaoAtiva ? precoPromocional : Number(tamanho?.preco) || Number(produto.preco) || 0;
+        }
+
+        function focarBuscaPdv() {
+            window.setTimeout(() => document.getElementById('pdv-busca')?.focus(), 40);
+        }
+
+        function mostrarToastPdv(mensagem, erro = false) {
+            const toast = document.getElementById('pdv-toast');
+            toast.textContent = mensagem;
+            toast.classList.toggle('is-error', erro);
+            toast.classList.add('is-visible');
+            window.clearTimeout(temporizadorToastPdv);
+            temporizadorToastPdv = window.setTimeout(() => toast.classList.remove('is-visible'), 2600);
+        }
+
+        function buscarProdutoPdv() {
+            const termo = document.getElementById('pdv-busca').value.trim().toLocaleLowerCase('pt-BR');
+            const resultados = document.getElementById('pdv-resultados');
+            produtoPdvSelecionado = null;
+            document.getElementById('pdv-selecionado').classList.remove('is-visible');
+            if (!termo) {
+                resultados.innerHTML = '<p class="pdv-empty">Digite para encontrar um produto.</p>';
+                return;
+            }
+            const encontrados = Object.values(bancoDeProdutos)
+                .filter(produto => produto.ativo !== false && `${produto.codigo || ''} ${produto.nome || ''}`.toLocaleLowerCase('pt-BR').includes(termo))
+                .sort((a, b) => String(a.codigo || '').localeCompare(String(b.codigo || ''), 'pt-BR'))
+                .slice(0, 10);
+            if (!encontrados.length) {
+                resultados.innerHTML = '<p class="pdv-empty">Nenhum produto encontrado.</p>';
+                return;
+            }
+            resultados.innerHTML = encontrados.map(produto => {
+                const variantes = produto.variantes || [];
+                const tamanho = (variantes[0]?.tamanhos || [])[0];
+                const preco = precoPdv(produto, tamanho);
+                const url = imagemContagemUrl(produto.imagem_url);
+                const imagem = url
+                    ? `<img src="${escaparHtml(url)}" alt="" loading="lazy">`
+                    : '<span class="pdv-result-placeholder" aria-hidden="true">📦</span>';
+                return `<button type="button" class="pdv-result" role="option" aria-selected="false" onclick="selecionarProdutoPdv(${Number(produto.id)})">
+                    ${imagem}
+                    <span class="pdv-result-info"><strong>${escaparHtml(produto.codigo || 'Sem referência')} · ${escaparHtml(produto.nome || '')}</strong><small>${variantes.length} ${variantes.length === 1 ? 'cor' : 'cores'}</small></span>
+                    <span class="pdv-result-data"><strong>${formatarMoedaPdv(preco)}</strong><small>${estoqueTotalProduto(produto)} em estoque</small></span>
+                </button>`;
+            }).join('');
+        }
+
+        function selecionarProdutoPdv(id) {
+            const produto = bancoDeProdutos[id];
+            if (!produto) return;
+            produtoPdvSelecionado = produto;
+            const imagemUrl = imagemContagemUrl(produto.imagem_url);
+            document.getElementById('pdv-produto-cabecalho').innerHTML = `${imagemUrl ? `<img src="${escaparHtml(imagemUrl)}" alt="" loading="lazy">` : '<span class="pdv-product-placeholder" aria-hidden="true">📦</span>'}
+                <span><strong>${escaparHtml(produto.nome || 'Produto')}</strong><small>Referência ${escaparHtml(produto.codigo || 'não informada')}</small></span>`;
+            const seletorCor = document.getElementById('pdv-cor');
+            const variantes = produto.variantes || [];
+            seletorCor.replaceChildren(...variantes.map((variante, indice) => new Option(variante.cor_nome || variante.cor || 'Sem cor', String(indice))));
+            document.getElementById('pdv-cor-wrap').hidden = variantes.length <= 1;
+            document.getElementById('pdv-selecionado').classList.add('is-visible');
+            document.getElementById('pdv-quantidade').value = '1';
+            atualizarTamanhosPdv();
+        }
+
+        function varianteSelecionadaPdv() {
+            if (!produtoPdvSelecionado) return null;
+            const indice = Number(document.getElementById('pdv-cor').value || 0);
+            return (produtoPdvSelecionado.variantes || [])[indice] || null;
+        }
+
+        function atualizarTamanhosPdv() {
+            const variante = varianteSelecionadaPdv();
+            const seletorTamanho = document.getElementById('pdv-tamanho');
+            seletorTamanho.replaceChildren(...(variante?.tamanhos || []).map(item =>
+                new Option(`${item.nome} · ${Number(item.estoque) || 0} un.`, item.nome)
+            ));
+            atualizarDisponibilidadePdv();
+        }
+
+        function disponibilidadePdv() {
+            const variante = varianteSelecionadaPdv();
+            const tamanhoNome = document.getElementById('pdv-tamanho').value;
+            return (variante?.tamanhos || []).find(item =>
+                String(item.nome).toLocaleLowerCase('pt-BR') === tamanhoNome.toLocaleLowerCase('pt-BR')
+            ) || null;
+        }
+
+        function atualizarDisponibilidadePdv() {
+            const tamanho = disponibilidadePdv();
+            const estoque = Number(tamanho?.estoque) || 0;
+            document.getElementById('pdv-preco').innerHTML = `<strong>${formatarMoedaPdv(precoPdv(produtoPdvSelecionado || {}, tamanho))}</strong>`;
+            document.getElementById('pdv-disponivel').textContent = `${estoque} disponível`;
+            document.getElementById('pdv-quantidade').max = String(Math.max(1, estoque));
+        }
+
+        function ajustarQuantidadePdv(delta) {
+            const input = document.getElementById('pdv-quantidade');
+            const disponivel = Number(disponibilidadePdv()?.estoque) || 0;
+            input.value = String(Math.max(1, Math.min(1000, disponivel || 1, (Number(input.value) || 1) + delta)));
+        }
+
+        function adicionarItemPdv() {
+            const produto = produtoPdvSelecionado;
+            const variante = varianteSelecionadaPdv();
+            const tamanho = disponibilidadePdv();
+            const quantidade = document.getElementById('pdv-quantidade').valueAsNumber;
+            const disponivel = Number(tamanho?.estoque) || 0;
+            if (!produto || !variante || !tamanho || !Number.isInteger(quantidade) || quantidade < 1) {
+                mostrarToastPdv('Selecione um produto, tamanho e quantidade válidos.', true);
+                return;
+            }
+            const cor = variante.cor ?? null;
+            const existente = carrinhoPdv.find(item =>
+                item.produtoId === produto.id
+                && String(item.cor || '').toLocaleLowerCase('pt-BR') === String(cor || '').toLocaleLowerCase('pt-BR')
+                && item.tamanho.toLocaleLowerCase('pt-BR') === tamanho.nome.toLocaleLowerCase('pt-BR')
+            );
+            if (quantidade + (existente?.quantidade || 0) > disponivel) {
+                mostrarToastPdv(`Estoque insuficiente. Restam ${Math.max(0, disponivel - (existente?.quantidade || 0))} unidades.`, true);
+                return;
+            }
+            if (existente) {
+                existente.quantidade += quantidade;
+            } else {
+                carrinhoPdv.push({
+                    produtoId: produto.id,
+                    codigo: produto.codigo || 'Sem referência',
+                    nome: produto.nome || 'Produto',
+                    cor,
+                    corNome: variante.cor_nome || variante.cor || 'Sem cor',
+                    tamanho: tamanho.nome,
+                    quantidade,
+                    preco: precoPdv(produto, tamanho),
+                    imagem: produto.imagem_url,
+                });
+            }
+            renderizarCarrinhoPdv();
+            limparBuscaPdv();
+            mostrarToastPdv('Item adicionado.');
+        }
+
+        function limparBuscaPdv() {
+            document.getElementById('pdv-busca').value = '';
+            produtoPdvSelecionado = null;
+            document.getElementById('pdv-selecionado').classList.remove('is-visible');
+            document.getElementById('pdv-resultados').innerHTML = '<p class="pdv-empty">Digite para encontrar um produto.</p>';
+            focarBuscaPdv();
+        }
+
+        function alterarQuantidadeCarrinhoPdv(indice, delta) {
+            const item = carrinhoPdv[indice];
+            const produto = item && bancoDeProdutos[item.produtoId];
+            const variante = (produto?.variantes || []).find(opcao =>
+                String(opcao.cor || '').toLocaleLowerCase('pt-BR') === String(item.cor || '').toLocaleLowerCase('pt-BR')
+            );
+            const tamanho = (variante?.tamanhos || []).find(opcao =>
+                String(opcao.nome).toLocaleLowerCase('pt-BR') === item.tamanho.toLocaleLowerCase('pt-BR')
+            );
+            if (!item || !tamanho) return;
+            const novaQuantidade = item.quantidade + delta;
+            if (novaQuantidade < 1) {
+                carrinhoPdv.splice(indice, 1);
+            } else if (novaQuantidade <= Number(tamanho.estoque || 0)) {
+                item.quantidade = novaQuantidade;
+            } else {
+                mostrarToastPdv(`Estoque insuficiente. Restam ${tamanho.estoque} unidades.`, true);
+            }
+            renderizarCarrinhoPdv();
+        }
+
+        function renderizarCarrinhoPdv() {
+            const lista = document.getElementById('pdv-carrinho');
+            if (!carrinhoPdv.length) {
+                lista.innerHTML = '<p class="pdv-empty">Nenhum item adicionado.</p>';
+            } else {
+                lista.innerHTML = carrinhoPdv.map((item, indice) => {
+                    const url = imagemContagemUrl(item.imagem);
+                    const imagem = url
+                        ? `<img src="${escaparHtml(url)}" alt="" loading="lazy">`
+                        : '<span class="pdv-cart-placeholder" aria-hidden="true">📦</span>';
+                    return `<article class="pdv-cart-row">
+                        ${imagem}
+                        <span class="pdv-cart-description"><strong>${escaparHtml(item.codigo)} · ${escaparHtml(item.nome)}</strong><small>${escaparHtml(item.corNome)} / ${escaparHtml(item.tamanho)} · ${formatarMoedaPdv(item.preco)} cada</small></span>
+                        <span class="pdv-cart-controls"><button type="button" onclick="alterarQuantidadeCarrinhoPdv(${indice}, -1)" aria-label="Diminuir quantidade">−</button><span>${item.quantidade}</span><button type="button" onclick="alterarQuantidadeCarrinhoPdv(${indice}, 1)" aria-label="Aumentar quantidade">+</button></span>
+                    </article>`;
+                }).join('');
+            }
+            atualizarResumoPdv();
+        }
+
+        function valoresResumoPdv() {
+            const subtotal = Math.round(carrinhoPdv.reduce((total, item) => total + item.preco * item.quantidade, 0) * 100) / 100;
+            const valor = Number(document.getElementById('pdv-desconto-valor').value) || 0;
+            const tipo = document.getElementById('pdv-desconto-tipo').value;
+            const descontoSolicitado = tipo === 'percentual' ? subtotal * valor / 100 : valor;
+            const desconto = Math.min(subtotal, Math.max(0, descontoSolicitado));
+            const total = Math.round((subtotal - desconto) * 100) / 100;
+            const pecas = carrinhoPdv.reduce((soma, item) => soma + item.quantidade, 0);
+            return { subtotal, desconto, total, pecas, tipo, valor };
+        }
+
+        function atualizarResumoPdv() {
+            if (!document.getElementById('pdv-subtotal')) return;
+            const resumo = valoresResumoPdv();
+            document.getElementById('pdv-pecas').textContent = `${resumo.pecas} ${resumo.pecas === 1 ? 'peça' : 'peças'}`;
+            document.getElementById('pdv-resumo-pecas').textContent = `${resumo.pecas} ${resumo.pecas === 1 ? 'peça' : 'peças'}`;
+            document.getElementById('pdv-subtotal').textContent = formatarMoedaPdv(resumo.subtotal);
+            document.getElementById('pdv-desconto-resumo').textContent = `− ${formatarMoedaPdv(resumo.desconto)}`;
+            document.getElementById('pdv-total').textContent = formatarMoedaPdv(resumo.total);
+            document.getElementById('pdv-total-fixo').textContent = formatarMoedaPdv(resumo.total);
+            const semItens = carrinhoPdv.length === 0;
+            document.getElementById('pdv-finalizar').disabled = semItens;
+            document.querySelector('#pdv-barra-fixa button').disabled = semItens;
+        }
+
+        function textoResumoPdv(venda) {
+            const linhasItens = (venda.itens || []).map(item =>
+                `${item.quantidade}x ${item.nome} (${item.cor || 'Sem cor'} / ${item.tamanho}) · ${formatarMoedaPdv(item.preco * item.quantidade)}`
+            );
+            return [
+                `Venda #${venda.pedido_id} · Enixs Jeans`,
+                `Cliente: ${venda.cliente}`,
+                `Pagamento: ${venda.forma_pagamento}`,
+                '',
+                ...linhasItens,
+                '',
+                `Subtotal: ${formatarMoedaPdv(venda.subtotal)}`,
+                `Desconto: ${formatarMoedaPdv(venda.desconto)}`,
+                `Total pago: ${formatarMoedaPdv(venda.total)}`,
+                'Status: Paga / Concluída',
+            ].join('\n');
+        }
+
+        async function finalizarVendaPdv() {
+            if (!carrinhoPdv.length) {
+                mostrarToastPdv('Adicione ao menos um item ao carrinho.', true);
+                return;
+            }
+            const resumo = valoresResumoPdv();
+            if (!Number.isFinite(resumo.valor) || resumo.valor < 0
+                || (resumo.tipo === 'percentual' && resumo.valor > 100)
+                || (resumo.tipo === 'valor' && resumo.valor > resumo.subtotal)) {
+                mostrarToastPdv('O desconto deve estar entre zero e o subtotal da venda.', true);
+                return;
+            }
+            for (const item of carrinhoPdv) {
+                const produto = bancoDeProdutos[item.produtoId];
+                const variante = (produto?.variantes || []).find(opcao =>
+                    String(opcao.cor || '').toLocaleLowerCase('pt-BR') === String(item.cor || '').toLocaleLowerCase('pt-BR')
+                );
+                const tamanho = (variante?.tamanhos || []).find(opcao =>
+                    String(opcao.nome).toLocaleLowerCase('pt-BR') === item.tamanho.toLocaleLowerCase('pt-BR')
+                );
+                if (!tamanho || item.quantidade > Number(tamanho.estoque || 0)) {
+                    mostrarToastPdv(`Estoque desatualizado para ${item.nome}. Atualize o catálogo e tente novamente.`, true);
+                    await carregarEstoque();
+                    return;
+                }
+            }
+
+            const botoes = document.querySelectorAll('#pdv-finalizar, #pdv-barra-fixa button');
+            botoes.forEach(botao => { botao.disabled = true; });
+            try {
+                const resposta = await fetch('/api/admin/pdv/venda', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cliente_nome: document.getElementById('pdv-cliente-nome').value.trim(),
+                        cliente_whatsapp: document.getElementById('pdv-cliente-whatsapp').value.trim(),
+                        forma_pagamento: document.getElementById('pdv-forma-pagamento').value,
+                        desconto: { tipo: resumo.tipo, valor: resumo.valor },
+                        itens: carrinhoPdv.map(item => ({
+                            produto_id: item.produtoId,
+                            cor: item.cor,
+                            tamanho: item.tamanho,
+                            quantidade: item.quantidade,
+                        })),
+                    }),
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) {
+                    const erro = new Error(dados.mensagem || 'Não foi possível finalizar a venda.');
+                    erro.status = resposta.status;
+                    throw erro;
+                }
+                resumoVendaPdv = textoResumoPdv(dados);
+                document.getElementById('pdv-recibo').textContent = resumoVendaPdv;
+                carrinhoPdv = [];
+                limparBuscaPdv();
+                document.getElementById('pdv-desconto-valor').value = '0';
+                document.getElementById('pdv-desconto-tipo').value = 'valor';
+                document.getElementById('pdv-forma-pagamento').value = 'pix';
+                document.getElementById('pdv-cliente-nome').value = '';
+                document.getElementById('pdv-cliente-whatsapp').value = '';
+                renderizarCarrinhoPdv();
+                document.getElementById('pdv-confirmacao').style.display = 'flex';
+                await carregarEstoque();
+                carregarPainelUnificado();
+            } catch (erro) {
+                if (erro.status === 409) await carregarEstoque();
+                mostrarToastPdv(erro.message || 'Falha ao finalizar a venda.', true);
+            } finally {
+                botoes.forEach(botao => { botao.disabled = carrinhoPdv.length === 0; });
+            }
+        }
+
+        function fecharConfirmacaoPdv() {
+            document.getElementById('pdv-confirmacao').style.display = 'none';
+        }
+
+        function novaVendaPdv() {
+            fecharConfirmacaoPdv();
+            focarBuscaPdv();
+        }
+
+        async function copiarResumoPdv() {
+            if (!resumoVendaPdv) return;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(resumoVendaPdv);
+                } else {
+                    const campo = document.createElement('textarea');
+                    campo.value = resumoVendaPdv;
+                    campo.style.position = 'fixed';
+                    campo.style.opacity = '0';
+                    document.body.appendChild(campo);
+                    campo.select();
+                    const copiou = document.execCommand('copy');
+                    campo.remove();
+                    if (!copiou) throw new Error('Não foi possível copiar o resumo.');
+                }
+                mostrarToastPdv('Resumo copiado.');
+            } catch (erro) {
+                mostrarToastPdv(erro.message || 'Não foi possível copiar o resumo.', true);
+            }
+        }
+
+        function enviarResumoPdvWhatsApp() {
+            if (!resumoVendaPdv) return;
+            window.open(`https://wa.me/?text=${encodeURIComponent(resumoVendaPdv)}`, '_blank', 'noopener,noreferrer');
         }
 
         function atualizarSelecaoEstoque() {

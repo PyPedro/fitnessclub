@@ -19,11 +19,20 @@ import requests
 import json
 import re
 from datetime import datetime, timedelta
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from app.catalogo_pdf import ler_catalogo_pdf
 
 main_bp = Blueprint('main', __name__)
 EXTENSOES_IMAGEM = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 VALOR_MINIMO_PEDIDO = 500.00
+USUARIO_SISTEMA_PDV_EMAIL = 'guest+pdv@checkout.invalid'
+FORMAS_PAGAMENTO_PDV = {
+    'pix': 'Pix',
+    'dinheiro': 'Dinheiro',
+    'cartao_credito': 'Cartão de Crédito',
+    'cartao_debito': 'Cartão de Débito',
+    'link_outro': 'Link / Outro',
+}
 
 CORES_HEX = {
     'açaí': '#59213c', 'amarelo manteiga': '#f2df9b', 'azul': '#2456a6', 'azul bebê': '#a8d6ee',
@@ -375,6 +384,36 @@ def estoque_total(produto):
         for variante in variantes_do_produto(produto)
         for tamanho in variante.get('tamanhos', [])
     )
+
+
+def inteiro_em_faixa(valor, rotulo, minimo=0, maximo=100000):
+    if isinstance(valor, bool):
+        raise ValueError(f'{rotulo} deve ser um número inteiro.')
+    if isinstance(valor, int):
+        resultado = valor
+    elif isinstance(valor, str) and re.fullmatch(r'\d+', valor.strip()):
+        resultado = int(valor)
+    else:
+        raise ValueError(f'{rotulo} deve ser um número inteiro.')
+    if not minimo <= resultado <= maximo:
+        raise ValueError(f'{rotulo} deve estar entre {minimo} e {maximo}.')
+    return resultado
+
+
+def sincronizar_estoque_legado(produto, variantes=None):
+    variantes = variantes if variantes is not None else variantes_do_produto(produto)
+    for atributo, nomes_tamanho in (
+        ('estoque_p', {'p'}),
+        ('estoque_m', {'m'}),
+        ('estoque_g', {'g'}),
+        ('estoque_gg', {'gg', 'gg2'}),
+    ):
+        setattr(produto, atributo, sum(
+            int(item_tamanho.get('estoque', 0) or 0)
+            for item_variante in variantes
+            for item_tamanho in item_variante.get('tamanhos', [])
+            if str(item_tamanho.get('nome', '')).casefold() in nomes_tamanho
+        ))
 
 
 def atualizar_estoque_variante(produto, cor, nome_tamanho, delta):
@@ -949,9 +988,207 @@ def api_admin_pedidos():
             "cliente": p.cliente_nome or (usuario.nome if usuario else 'Cliente não identificado'),
             "whatsapp": p.cliente_whatsapp or (usuario.whatsapp if usuario else None),
             "endereco": p.endereco, "frete_tipo": p.frete_tipo,
-            "status": p.status, "total": p.valor_total, "itens": itens_enriquecidos, "atualizado": p.data_atualizacao.strftime('%d/%m %H:%M')
+            "status": p.status, "total": p.valor_total, "itens": itens_enriquecidos, "atualizado": p.data_atualizacao.strftime('%d/%m %H:%M'),
+            "origem": p.origem or 'SITE', "forma_pagamento": p.forma_pagamento, "desconto": p.desconto or 0,
         })
     return jsonify(resultado)
+
+
+@main_bp.route('/api/admin/pdv/venda', methods=['POST'])
+def api_admin_pdv_venda():
+    if not session.get('admin_logado'):
+        return jsonify({"sucesso": False, "mensagem": "Não autorizado."}), 401
+
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"sucesso": False, "mensagem": "Envie os dados da venda em formato válido."}), 400
+
+    nome_cliente = dados.get('cliente_nome') or ''
+    whatsapp_informado = dados.get('cliente_whatsapp') or ''
+    if not isinstance(nome_cliente, str) or not isinstance(whatsapp_informado, str):
+        return jsonify({"sucesso": False, "mensagem": "Os dados do cliente são inválidos."}), 400
+    nome_cliente = re.sub(r'\s+', ' ', nome_cliente.strip())
+    whatsapp_informado = whatsapp_informado.strip()
+    if len(nome_cliente) > 100:
+        return jsonify({"sucesso": False, "mensagem": "O nome do cliente deve ter no máximo 100 caracteres."}), 400
+    if len(whatsapp_informado) > 20:
+        return jsonify({"sucesso": False, "mensagem": "O WhatsApp do cliente deve ter no máximo 20 caracteres."}), 400
+    whatsapp = normalizar_whatsapp_convidado(whatsapp_informado) if whatsapp_informado else None
+    if whatsapp_informado and not whatsapp:
+        return jsonify({"sucesso": False, "mensagem": "Informe um WhatsApp brasileiro válido com DDD."}), 400
+
+    forma_pagamento = dados.get('forma_pagamento')
+    if not isinstance(forma_pagamento, str) or forma_pagamento not in FORMAS_PAGAMENTO_PDV:
+        return jsonify({"sucesso": False, "mensagem": "Selecione uma forma de pagamento válida."}), 400
+
+    linhas = dados.get('itens')
+    if not isinstance(linhas, list) or not linhas or len(linhas) > 100:
+        return jsonify({"sucesso": False, "mensagem": "Adicione entre 1 e 100 itens à venda."}), 400
+
+    desconto_dados = dados.get('desconto') or {}
+    if not isinstance(desconto_dados, dict):
+        return jsonify({"sucesso": False, "mensagem": "Informe um desconto válido."}), 400
+    desconto_tipo = desconto_dados.get('tipo', 'valor')
+    if not isinstance(desconto_tipo, str) or desconto_tipo not in {'valor', 'percentual'}:
+        return jsonify({"sucesso": False, "mensagem": "O tipo de desconto é inválido."}), 400
+    try:
+        desconto_valor = Decimal(str(desconto_dados.get('valor', 0) or 0))
+    except (InvalidOperation, ValueError):
+        return jsonify({"sucesso": False, "mensagem": "Informe um desconto numérico válido."}), 400
+    if not desconto_valor.is_finite() or desconto_valor < 0:
+        return jsonify({"sucesso": False, "mensagem": "O desconto deve ser um valor positivo válido."}), 400
+    if desconto_tipo == 'percentual' and desconto_valor > 100:
+        return jsonify({"sucesso": False, "mensagem": "O desconto percentual não pode ultrapassar 100%."}), 400
+
+    itens_solicitados = {}
+    try:
+        for linha in linhas:
+            if not isinstance(linha, dict):
+                raise ValueError('Há um item inválido no carrinho.')
+            produto_id = inteiro_em_faixa(linha.get('produto_id'), 'Produto', 1, 2147483647)
+            quantidade = inteiro_em_faixa(linha.get('quantidade'), 'Quantidade', 1, 1000)
+            tamanho = linha.get('tamanho')
+            cor = linha.get('cor')
+            if not isinstance(tamanho, str) or not tamanho.strip() or len(tamanho) > 20:
+                raise ValueError('Selecione um tamanho válido para cada item.')
+            if cor is not None and (not isinstance(cor, str) or len(cor) > 50):
+                raise ValueError('Selecione uma cor válida para cada item.')
+            tamanho = tamanho.strip()
+            chave = (produto_id, chave_cor(cor), tamanho.casefold())
+            if chave in itens_solicitados:
+                itens_solicitados[chave]['quantidade'] += quantidade
+                if itens_solicitados[chave]['quantidade'] > 1000:
+                    raise ValueError('A quantidade por variação não pode ultrapassar 1000 unidades.')
+            else:
+                itens_solicitados[chave] = {
+                    'produto_id': produto_id,
+                    'cor': cor,
+                    'tamanho': tamanho,
+                    'quantidade': quantidade,
+                }
+    except ValueError as erro:
+        return jsonify({"sucesso": False, "mensagem": str(erro)}), 400
+
+    produtos = Produto.query.filter(
+        Produto.id.in_({item['produto_id'] for item in itens_solicitados.values()})
+    ).order_by(Produto.id).with_for_update().all()
+    produtos_por_id = {produto.id: produto for produto in produtos}
+    itens_pedido = []
+    subtotal_decimal = Decimal('0')
+
+    for solicitado in itens_solicitados.values():
+        produto = produtos_por_id.get(solicitado['produto_id'])
+        if not produto or not produto.ativo:
+            return jsonify({"sucesso": False, "mensagem": "Um produto da venda não está mais disponível."}), 409
+
+        oferta = oferta_do_produto(produto)
+        variante = next(
+            (item for item in oferta['variantes'] if chave_cor(item.get('cor')) == chave_cor(solicitado['cor'])),
+            None,
+        )
+        tamanho = next(
+            (item for item in (variante or {}).get('tamanhos', [])
+             if str(item.get('nome', '')).casefold() == solicitado['tamanho'].casefold()),
+            None,
+        )
+        if not tamanho:
+            return jsonify({"sucesso": False, "mensagem": "Uma variação ou tamanho não pertence ao produto selecionado."}), 409
+        estoque_disponivel = max(0, int(tamanho.get('estoque', 0) or 0))
+        if solicitado['quantidade'] > estoque_disponivel:
+            return jsonify({
+                "sucesso": False,
+                "mensagem": f"Estoque insuficiente para {produto.nome}, tamanho {tamanho['nome']}. Restam {estoque_disponivel} unidades.",
+            }), 409
+
+        preco_aplicado = tamanho.get('preco')
+        if not oferta['desconto'] and not preco_aplicado:
+            preco_aplicado = produto.preco
+        preco = Decimal(str(preco_aplicado if preco_aplicado is not None else produto.preco))
+        if not preco.is_finite() or preco < 0:
+            return jsonify({"sucesso": False, "mensagem": f"O preço de {produto.nome} não é válido."}), 409
+        preco = preco.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        subtotal_decimal += preco * solicitado['quantidade']
+        itens_pedido.append({
+            'id': produto.id,
+            'nome': produto.nome,
+            'tamanho': tamanho['nome'],
+            'cor': (variante or {}).get('cor'),
+            'corAleatoria': False,
+            'preco': float(preco),
+            'quantidade': solicitado['quantidade'],
+            'imagem': produto.imagem_url,
+            'codigo': produto.codigo,
+        })
+
+    subtotal_decimal = subtotal_decimal.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    if desconto_tipo == 'percentual':
+        desconto_decimal = (subtotal_decimal * desconto_valor / Decimal('100')).quantize(
+            Decimal('0.01'), rounding=ROUND_HALF_UP,
+        )
+    else:
+        desconto_decimal = desconto_valor.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+    if desconto_decimal > subtotal_decimal:
+        return jsonify({"sucesso": False, "mensagem": "O desconto não pode ser maior que o subtotal da venda."}), 400
+    total_decimal = (subtotal_decimal - desconto_decimal).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+    try:
+        usuario = Usuario.query.filter_by(email=USUARIO_SISTEMA_PDV_EMAIL).first()
+        if not usuario:
+            usuario = Usuario(
+                nome='Venda Balcão',
+                email=USUARIO_SISTEMA_PDV_EMAIL,
+                senha=generate_password_hash(secrets.token_urlsafe(32), method='pbkdf2:sha256'),
+            )
+            db.session.add(usuario)
+            db.session.flush()
+
+        for solicitado in itens_solicitados.values():
+            produto = produtos_por_id[solicitado['produto_id']]
+            estoque_atualizado = atualizar_estoque_variante(
+                produto,
+                solicitado['cor'],
+                solicitado['tamanho'],
+                -solicitado['quantidade'],
+            )
+            if estoque_atualizado is None:
+                db.session.rollback()
+                return jsonify({"sucesso": False, "mensagem": "Não foi possível atualizar o estoque de uma variação."}), 409
+        for produto in produtos:
+            sincronizar_estoque_legado(produto)
+
+        pedido = Pedido(
+            usuario_id=usuario.id,
+            cliente_nome=nome_cliente or 'Venda Balcão',
+            cliente_whatsapp=whatsapp,
+            origem='PDV',
+            forma_pagamento=FORMAS_PAGAMENTO_PDV[forma_pagamento],
+            desconto=float(desconto_decimal),
+            status='CONCLUIDO',
+            itens=json.dumps(itens_pedido, ensure_ascii=False),
+            valor_total=float(total_decimal),
+            frete_tipo='Retirada / venda direta',
+        )
+        db.session.add(pedido)
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível registrar a venda. Atualize os dados e tente novamente."}), 409
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Não foi possível finalizar uma venda pelo PDV.')
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível finalizar a venda."}), 500
+
+    return jsonify({
+        "sucesso": True,
+        "pedido_id": pedido.id,
+        "cliente": pedido.cliente_nome,
+        "forma_pagamento": pedido.forma_pagamento,
+        "subtotal": float(subtotal_decimal),
+        "desconto": float(desconto_decimal),
+        "total": float(total_decimal),
+        "itens": itens_pedido,
+    }), 201
+
 
 @main_bp.route('/api/admin/pedidos/atualizar-status', methods=['POST'])
 def api_admin_atualizar_status_pedido():
@@ -1290,6 +1527,85 @@ def api_admin_atualizar_estoque():
         db.session.commit()
         return jsonify({"sucesso": True})
     return jsonify({"sucesso": False})
+
+
+@main_bp.route('/api/admin/estoque/contagem', methods=['POST'])
+def api_admin_contagem_rapida():
+    if not session.get('admin_logado'):
+        return jsonify({"sucesso": False, "mensagem": "Não autorizado."}), 401
+
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"sucesso": False, "mensagem": "Envie os dados da contagem em formato válido."}), 400
+    try:
+        produto_id = inteiro_em_faixa(dados.get('produto_id'), 'Produto', 1, 2147483647)
+        quantidade = inteiro_em_faixa(dados.get('quantidade'), 'Quantidade')
+        estoque_esperado = dados.get('estoque_esperado')
+        if estoque_esperado is not None:
+            estoque_esperado = inteiro_em_faixa(estoque_esperado, 'Estoque atual')
+    except ValueError as erro:
+        return jsonify({"sucesso": False, "mensagem": str(erro)}), 400
+
+    modo = dados.get('modo')
+    tamanho_valor = dados.get('tamanho')
+    cor = dados.get('cor')
+    if not isinstance(modo, str) or modo not in {'substituir', 'somar'}:
+        return jsonify({"sucesso": False, "mensagem": "Escolha substituir ou somar ao estoque."}), 400
+    if not isinstance(tamanho_valor, str) or not tamanho_valor.strip() or len(tamanho_valor) > 20:
+        return jsonify({"sucesso": False, "mensagem": "Selecione um tamanho válido."}), 400
+    if cor is not None and (not isinstance(cor, str) or len(cor) > 50):
+        return jsonify({"sucesso": False, "mensagem": "Selecione uma variação válida."}), 400
+    tamanho_nome = tamanho_valor.strip()
+
+    produto = Produto.query.filter_by(id=produto_id).with_for_update().first()
+    if not produto:
+        return jsonify({"sucesso": False, "mensagem": "Produto não encontrado."}), 404
+
+    variantes = variantes_do_produto(produto)
+    variante = next(
+        (item for item in variantes if chave_cor(item.get('cor')) == chave_cor(cor)),
+        None,
+    )
+    tamanho = next(
+        (item for item in (variante or {}).get('tamanhos', [])
+         if str(item.get('nome', '')).casefold() == tamanho_nome.casefold()),
+        None,
+    )
+    if not tamanho:
+        return jsonify({"sucesso": False, "mensagem": "A variação ou o tamanho não pertence a este produto."}), 409
+
+    estoque_anterior = int(tamanho.get('estoque', 0) or 0)
+    if estoque_esperado is not None and estoque_anterior != estoque_esperado:
+        return jsonify({
+            "sucesso": False,
+            "mensagem": "O estoque mudou desde a última atualização. Atualize os dados antes de continuar.",
+            "estoque_atual": estoque_anterior,
+        }), 409
+
+    novo_estoque = quantidade if modo == 'substituir' else estoque_anterior + quantidade
+    if novo_estoque > 100000:
+        return jsonify({"sucesso": False, "mensagem": "O estoque resultante não pode ultrapassar 100000 unidades."}), 400
+
+    tamanho['estoque'] = novo_estoque
+    produto.variantes = json.dumps(variantes, ensure_ascii=False)
+    produto.cores = json.dumps([item.get('cor') for item in variantes], ensure_ascii=False)
+    produto.grade = json.dumps(variantes[0]['tamanhos'] if variantes else [], ensure_ascii=False)
+    sincronizar_estoque_legado(produto, variantes)
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Não foi possível registrar a contagem rápida de estoque.')
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível salvar a contagem."}), 500
+
+    return jsonify({
+        "sucesso": True,
+        "estoque_anterior": estoque_anterior,
+        "estoque_atual": novo_estoque,
+        "produto_id": produto.id,
+    })
+
 
 @main_bp.route('/api/admin/produtos/cadastrar', methods=['POST'])
 def api_admin_cadastrar_produto():
