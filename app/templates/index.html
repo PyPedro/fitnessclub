@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=37">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=39">
 </head>
 <body class="home-page storefront-page">
     <img class="site-watermark" src="{{ url_for('static', filename='img/fitnessclub-watermark.png') }}" alt="" aria-hidden="true" draggable="false">
@@ -277,6 +277,7 @@
             <a class="cat-item" href="{{ url_for('main.index', categoria=categoria.slug, promocao='1' if somente_promocoes else none) }}#loja"
                aria-label="Ver categoria {{ categoria.nome }}"
                style="background-image: url('{{ url_for('static', filename=imagens_site[categoria.imagem]) }}');">
+                <span class="cat-item-name">{{ categoria.nome }}</span>
             </a>
             {% endfor %}
         </div>

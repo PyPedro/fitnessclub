@@ -150,8 +150,8 @@ def test_homepage_exibe_oferta_com_preco_promocional_e_filtros_com_estoque(monke
     assert 'aria-label="Ver categoria Saias"' in html
     assert 'class="cat-item" href="/?categoria=calcas#loja"' in html
     assert 'COMPRE POR CATEGORIA' not in html
-    assert '<span>Calças</span>' not in html
-    assert '<span>Saias</span>' not in html
+    assert '<span class="cat-item-name">Calças</span>' in html
+    assert '<span class="cat-item-name">Saias</span>' in html
 
 
 def test_catalogo_categorias_dinamicas_filtram_e_preservam_aliases(monkeypatch):
@@ -184,7 +184,7 @@ def test_catalogo_categorias_dinamicas_filtram_e_preservam_aliases(monkeypatch):
     assert 'aria-label="Ver categoria Macaquinhos"' in html
     assert 'aria-label="Ver categoria Saias"' not in html
     assert 'COMPRE POR CATEGORIA' not in html
-    assert '<span>Macaquinhos</span>' not in html
+    assert '<span class="cat-item-name">Macaquinhos</span>' in html
     assert 'Moda fitness<br>para ir mais longe.' not in html
 
     shorts_html = shorts.get_data(as_text=True)

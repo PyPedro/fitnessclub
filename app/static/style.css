@@ -417,6 +417,28 @@ body.hero-modal-open { overflow: hidden; }
     text-decoration: none;
 }
 
+.cat-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.58), transparent 65%);
+    pointer-events: none;
+}
+
+.cat-item-name {
+    position: absolute;
+    right: 12px;
+    bottom: 14px;
+    left: 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+    text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
 /* Gaveta do Carrinho */
 .cart-overlay {
     position: fixed;
@@ -773,13 +795,14 @@ body { background: var(--bg-main); font-family: 'DM Sans', sans-serif; }
 .home-hero-modal .hero-cta,
 .home-hero-modal .home-hero-arrow { min-height: 44px; }
 }
-.home-hero-slides,
+.home-hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
 .home-hero-slide {
     position: absolute;
     inset: 0;
-}
-.home-hero-slides { z-index: 0; }
-.home-hero-slide {
     opacity: 0;
     transition: opacity .8s ease;
     pointer-events: none;
