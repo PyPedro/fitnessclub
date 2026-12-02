@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enixs Jeans | Atacado Direto de Fábrica</title>
+    <title>Fitness Club | Atacado Direto de Fábrica</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
             <a href="#lancamentos">Novidades</a>
             <a href="#loja">Comprar</a>
             <a href="{% if promocoes %}#ofertas{% else %}#promocao{% endif %}">Destaques</a>
-            <a href="#sobre">A Enixs Jeans</a>
+            <a href="#sobre">A Fitness Club</a>
             <details class="nav-dropdown">
                 <summary>Categorias <span aria-hidden="true">↗</span></summary>
                 <div class="nav-dropdown-menu">
@@ -36,8 +36,8 @@
             <a class="mobile-menu-account" href="/logout">OLÁ, {{ nome_usuario.split()[0] | upper }} (SAIR)</a>
             {% endif %}
         </nav>
-        <a class="logo-container" href="{{ url_for('main.index') }}" aria-label="Enixs Jeans, início">
-            <span class="logo">ENIXS<small>JEANS</small></span>
+        <a class="logo-container" href="{{ url_for('main.index') }}" aria-label="Fitness Club, início">
+            <span class="logo">FITNESS<small>CLUB</small></span>
         </a>
         <div class="nav-right">
             <!-- Botão Busca -->
@@ -74,10 +74,10 @@
 
     <!-- Banner Principal -->
     <div id="homeHeroModal" class="home-hero-modal" hidden>
-    <section id="inicio" class="hero-section home-hero-section" role="dialog" aria-modal="true" aria-labelledby="home-hero-title" aria-roledescription="carrossel" aria-label="Campanhas Enixs Jeans">
+    <section id="inicio" class="hero-section home-hero-section" role="dialog" aria-modal="true" aria-labelledby="home-hero-title" aria-roledescription="carrossel" aria-label="Campanhas Fitness Club">
         <button type="button" class="home-hero-close" aria-label="Fechar destaque">×</button>
         <div class="home-hero-slides" aria-live="off">
-            <div class="home-hero-slide is-active" role="img" aria-label="Campanha principal Enixs Jeans">
+            <div class="home-hero-slide is-active" role="img" aria-label="Campanha principal Fitness Club">
                 <img class="home-hero-image" src="{{ url_for('static', filename=imagens_site.banner_hero) }}" alt="" loading="eager" fetchpriority="high" decoding="async">
             </div>
             <div class="home-hero-slide" role="img" aria-label="Campanha da coleção casual" aria-hidden="true">
@@ -137,7 +137,7 @@
                             {% endif %}
                         </div>
                         <div class="promotion-info">
-                            <span class="product-brand">ENIXS JEANS</span>
+                            <span class="product-brand">FITNESS CLUB</span>
                             <h3 class="product-name">{{ p.nome }}</h3>
                             <div class="promotion-price">
                                 {% if oferta.desconto %}<del>R$ {{ "%.2f"|format(oferta.preco_original) | replace('.', ',') }}</del>{% endif %}
@@ -198,7 +198,7 @@
                     {% endif %}
                 </div>
                 <div class="product-info">
-                    <div class="product-brand">ENIXS JEANS</div>
+                    <div class="product-brand">FITNESS CLUB</div>
                     <h3 class="product-name">{{ p.nome }}</h3>
                     <div class="product-colors" aria-label="Cores variadas">Cores variadas</div>
                     {% if p.eh_conjunto and conjuntos_relacionados.get(p.id) %}<div class="product-set-note">Disponível avulso ou em conjunto completo</div>{% endif %}
@@ -284,9 +284,9 @@
 
     <!-- Rodapé -->
     <footer id="sobre" style="text-align: center; padding: 60px 20px; background: #ffffff; margin-top: 40px; border-top: 1px solid var(--border-color);">
-        <h3 style="color: var(--brand-purple); font-weight: 800; letter-spacing: 2px; margin-bottom: 10px;">ENIXS JEANS</h3>
+        <h3 style="color: var(--brand-purple); font-weight: 800; letter-spacing: 2px; margin-bottom: 10px;">FITNESS CLUB</h3>
         <p style="font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px;">FABRICAÇÃO PRÓPRIA | PERNAMBUCO | VENDAS APENAS EM ATACADO</p>
-        <p style="font-size: 10px; color: #888; margin-top: 30px;">© 2026 Enixs Jeans. Todos os direitos reservados.</p>
+        <p style="font-size: 10px; color: #888; margin-top: 30px;">© 2026 Fitness Club. Todos os direitos reservados.</p>
     </footer>
 
     <!-- Gaveta do Carrinho -->

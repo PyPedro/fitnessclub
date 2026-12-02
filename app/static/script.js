@@ -173,7 +173,7 @@ inicializarGestosGaleria();
 // ==========================================
 // FUNÇÕES DE ALERTAS (MODAL CUSTOMIZADO)
 // ==========================================
-function mostrarAviso(mensagem, titulo = "Aviso Enixs Jeans") {
+function mostrarAviso(mensagem, titulo = "Aviso Fitness Club") {
     const modal = document.getElementById('customModal');
     const msgElement = document.getElementById('modalMensagem');
     const tituloElement = document.getElementById('modalTitulo');

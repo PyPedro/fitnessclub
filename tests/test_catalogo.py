@@ -24,7 +24,7 @@ def test_homepage_hero_destaca_atacado_e_cadastro_lojista(monkeypatch):
     assert resposta.status_code == 200
     html = resposta.get_data(as_text=True)
     assert 'class="hero-section home-hero-section"' in html
-    assert 'aria-label="Campanha principal Enixs Jeans"' in html
+    assert 'aria-label="Campanha principal Fitness Club"' in html
     assert 'aria-label="Campanha da coleção casual"' in html
     assert 'aria-label="Campanha da coleção em destaque"' in html
     assert 'home-hero-prev' in html
@@ -232,7 +232,7 @@ def test_vitrines_mostram_header_mobile_e_dots_sem_miniaturas(monkeypatch):
         assert resposta.status_code == 200
         html = resposta.get_data(as_text=True)
         assert 'class="nav-menu-toggle"' in html
-        assert 'class="logo">ENIXS<small>JEANS</small>' in html
+        assert 'class="logo">FITNESS<small>CLUB</small>' in html
         assert 'class="nav-dropdown"' in html
         assert 'class="product-gallery-dots"' in html
         assert 'class="product-thumbnail"' not in html
