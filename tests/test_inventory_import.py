@@ -8,11 +8,43 @@ from PIL import Image
 from sqlalchemy.exc import IntegrityError
 from werkzeug.datastructures import FileStorage
 
-from app import create_app, db
+from app import configurar_schema_postgres, create_app, db
 from app.models import ImportacaoEstoque, Pedido, Produto, ProdutoImagem, Usuario
 from scripts import importar_estoque
 from scripts.importar_estoque import criar_produto_sem_cadastro, ler_inventario, planejar_importacao
 from app.routes import chave_cor, cor_para_hex, imagem_disponivel, nome_cor, salvar_arquivo_imagem, validar_arquivos_imagem, variantes_com_cor_hex
+
+
+def test_schema_postgres_isola_site_e_cria_schema_sem_tocar_no_public(monkeypatch):
+    statements = []
+
+    class FakeEngine:
+        def begin(self):
+            return self
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_value, traceback):
+            return False
+
+        def execute(self, statement):
+            statements.append(str(statement))
+
+        def dispose(self):
+            pass
+
+    monkeypatch.setattr('app.create_engine', lambda _: FakeEngine())
+
+    options = configurar_schema_postgres('postgresql+psycopg://test', 'fitnessclub')
+
+    assert options == {'connect_args': {'options': '-c search_path=fitnessclub'}}
+    assert statements == ['CREATE SCHEMA IF NOT EXISTS "fitnessclub"']
+
+
+def test_schema_postgres_rejeita_site_id_com_sql():
+    with pytest.raises(ValueError, match='SITE_ID'):
+        configurar_schema_postgres('postgresql+psycopg://test', 'fitnessclub"; DROP SCHEMA public')
 
 
 def test_inventario_inicial_tem_referencias_unicas_e_total_esperado():

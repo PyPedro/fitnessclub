@@ -4,8 +4,9 @@
 
 1. Crie um banco PostgreSQL no Render, de preferência na mesma região do serviço web, e copie a Internal Database URL.
 2. Crie ou atualize o serviço usando o Blueprint deste repositório (`render.yaml`). O plano `starter` e o disco persistente de 1 GB têm custo no Render.
-3. Preencha as variáveis marcadas como secretas durante a configuração do Blueprint:
+3. Configure as variáveis de ambiente:
    - `DATABASE_URL`: Internal Database URL do PostgreSQL.
+   - `SITE_ID=fitnessclub`: identificador exclusivo deste site.
    - `ADMIN_EMAIL` e `ADMIN_PASSWORD`: credenciais fortes para o painel inicial.
    - `MERCADO_PAGO_ACCESS_TOKEN`: token de produção do Mercado Pago.
 4. Confirme `SECRET_KEY` (gerada pelo Render), `UPLOAD_DIR=/var/data/uploads` e `WHATSAPP_LOJA` nas variáveis do serviço.
@@ -31,7 +32,9 @@ A carga atualiza cores, tamanhos e quantidades, preserva imagens e preços de pr
 
 ## Persistência e pagamentos
 
-O PostgreSQL guarda produtos, clientes e pedidos. As imagens enviadas pelo painel são gravadas no disco montado em `/var/data`, portanto esse disco precisa permanecer anexado ao serviço. Os arquivos estáticos incluídos no repositório continuam sendo servidos normalmente.
+O PostgreSQL guarda produtos, clientes e pedidos. `SITE_ID` seleciona um schema PostgreSQL exclusivo, isolando usuários, pedidos, produtos e demais tabelas sem exigir uma `DATABASE_URL` diferente. Este serviço cria e usa o schema `fitnessclub`; o schema `public` e seus dados permanecem intactos. Se o site anterior também passar a usar este código, configure nele `SITE_ID=public`. Defina um identificador diferente em cada serviço que compartilhe a mesma database URL. O schema novo começa sem os registros do schema `public`.
+
+As imagens enviadas pelo painel são gravadas no disco montado em `/var/data`, portanto esse disco precisa permanecer anexado ao serviço. O disco não é compartilhado com outros serviços Render; os arquivos estáticos incluídos no repositório continuam sendo servidos normalmente.
 
 O checkout só inicia quando `MERCADO_PAGO_ACCESS_TOKEN` contém o token correspondente ao ambiente de produção. `WHATSAPP_LOJA` deve conter o número da loja com código do país, apenas dígitos.
 

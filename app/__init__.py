@@ -1,13 +1,28 @@
 import os
+import re
 import shutil
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
-from sqlalchemy import inspect, text
+from sqlalchemy import create_engine, inspect, text
 
 db = SQLAlchemy()
 login_manager = LoginManager()
+
+
+def configurar_schema_postgres(database_url, site_id):
+    if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}', site_id):
+        raise ValueError('SITE_ID deve conter apenas letras minúsculas, números e underscores.')
+
+    schema_engine = create_engine(database_url)
+    try:
+        with schema_engine.begin() as conexao:
+            conexao.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{site_id}"'))
+    finally:
+        schema_engine.dispose()
+
+    return {'connect_args': {'options': f'-c search_path={site_id}'}}
 
 
 def create_app():
@@ -22,6 +37,12 @@ def create_app():
         database_url = database_url.replace('postgres://', 'postgresql+psycopg://', 1)
     elif database_url.startswith('postgresql://'):
         database_url = database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
+
+    site_id = os.environ.get('SITE_ID')
+    if database_url.startswith('postgresql'):
+        if em_producao and not site_id:
+            raise RuntimeError('Defina SITE_ID para isolar os dados deste site no PostgreSQL compartilhado.')
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = configurar_schema_postgres(database_url, site_id or 'public')
 
     app.config['SECRET_KEY'] = secret_key or 'leyly-local-development-key'
     app.config['SQLALCHEMY_DATABASE_URI'] = database_url
