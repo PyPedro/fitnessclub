@@ -464,3 +464,33 @@ def test_admin_altera_promocoes_por_referencia_e_estoque_zero_em_lote(monkeypatc
         assert produto.em_promocao is False
         assert produto.preco_promocional is None
         assert produto.ativo is True
+
+
+def test_admin_pode_ativar_e_inativar_um_produto(monkeypatch):
+    monkeypatch.setenv('DATABASE_URL', 'sqlite://')
+    app = create_app()
+
+    with app.app_context():
+        produto = Produto(
+            codigo='STATUS-001',
+            nome='Produto com status',
+            preco=50,
+            etiqueta='NOVO',
+            imagem_url='img/produto.jpg',
+            ativo=False,
+        )
+        db.session.add(produto)
+        db.session.commit()
+        produto_id = produto.id
+
+    with app.test_client() as client:
+        with client.session_transaction() as sessao:
+            sessao['admin_logado'] = True
+        ativar = client.post(f'/api/admin/produtos/{produto_id}/status', json={'ativo': True})
+        inativar = client.post(f'/api/admin/produtos/{produto_id}/status', json={'ativo': False})
+
+    assert ativar.status_code == 200 and ativar.get_json() == {'sucesso': True, 'ativo': True}
+    assert inativar.status_code == 200 and inativar.get_json() == {'sucesso': True, 'ativo': False}
+    with app.app_context():
+        produto = db.session.get(Produto, produto_id)
+        assert produto.ativo is False

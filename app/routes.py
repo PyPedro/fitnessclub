@@ -1220,6 +1220,31 @@ def api_admin_produtos():
     } for p in produtos])
 
 
+@main_bp.route('/api/admin/produtos/<int:id>/status', methods=['POST'])
+def api_admin_atualizar_status_produto(id):
+    if not session.get('admin_logado'):
+        return jsonify({"sucesso": False, "mensagem": "Não autorizado."}), 401
+
+    dados = request.get_json(silent=True) or {}
+    ativo = dados.get('ativo')
+    if not isinstance(ativo, bool):
+        return jsonify({"sucesso": False, "mensagem": "Informe se o produto ficará ativo ou inativo."}), 400
+
+    produto = db.session.get(Produto, id)
+    if not produto:
+        return jsonify({"sucesso": False, "mensagem": "Produto não encontrado."}), 404
+
+    try:
+        produto.ativo = ativo
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Não foi possível atualizar o status do produto %s.', id)
+        return jsonify({"sucesso": False, "mensagem": "Não foi possível atualizar o status do produto."}), 500
+
+    return jsonify({"sucesso": True, "ativo": produto.ativo})
+
+
 @main_bp.route('/api/admin/produtos/estoque-zero', methods=['POST'])
 def api_admin_produtos_estoque_zero():
     if not session.get('admin_logado'):

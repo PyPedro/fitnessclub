@@ -1366,6 +1366,9 @@
             const ativo = produto.ativo !== false;
             const precoPromo = Number(produto.preco_promocional);
             const badges = `${promocao ? `<span class="stock-badge">Em promoção</span>${precoPromo > 0 ? `<span class="stock-promo-price">R$ ${precoPromo.toFixed(2).replace('.', ',')}</span>` : ''}` : ''}${!ativo ? '<span class="stock-badge inactive">Inativo</span>' : ''}`;
+            const botaoStatus = ativo
+                ? `<button type="button" onclick="atualizarStatusProduto(${produto.id}, false)" class="btn-primary btn-outline">Inativar item</button>`
+                : `<button type="button" onclick="atualizarStatusProduto(${produto.id}, true)" class="btn-primary">Ativar item</button>`;
             return `<details class="stock-product" data-id="${produto.id}" data-search="${escaparHtml(`${produto.codigo || ''} ${produto.nome || ''}`.trim())}">
                 <summary class="stock-product-summary">
                     <span class="stock-card-select"><input class="stock-select" type="checkbox" aria-label="Selecionar ${escaparHtml(produto.codigo || produto.nome)}" ${produtosSelecionados.has(Number(produto.id)) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="alternarSelecaoProduto(${produto.id}, this.checked)"></span>
@@ -1376,6 +1379,7 @@
                 <div class="stock-product-content">
                     <div class="stock-product-detail-top"><span class="stock-detail-title">Estoque por cor e tamanho</span></div>
                     <div class="stock-product-actions">
+                        ${botaoStatus}
                         <button type="button" onclick="abrirModalDesconto([${produto.id}])" class="btn-primary" title="Aplicar desconto">Aplicar desconto</button>
                         ${promocao ? `<button type="button" onclick="atualizarPromocao(${produto.id}, 'remover')" class="btn-primary btn-outline">Remover promoção</button>` : ''}
                         <button type="button" onclick="abrirModalEditarProduto(${produto.id})" class="btn-primary" style="background: var(--warning);" title="Editar produto" aria-label="Editar produto ${escaparHtml(produto.codigo || '')}">✏️</button>
@@ -1384,6 +1388,21 @@
                     <div class="stock-variant-list"><div class="stock-variant-heading"><span>Cor</span><span>Tamanho / unidades</span></div>${variantesHtml || '<span class="stock-size-value">Sem grade cadastrada</span>'}</div>
                 </div>
             </details>`;
+        }
+
+        async function atualizarStatusProduto(id, ativo) {
+            try {
+                const resposta = await fetch(`/api/admin/produtos/${id}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ativo }),
+                });
+                const dados = await resposta.json();
+                if (!resposta.ok || !dados.sucesso) throw new Error(dados.mensagem || 'Não foi possível atualizar o status do item.');
+                await carregarEstoque();
+            } catch (erro) {
+                alert(erro.message || 'Erro ao atualizar o status do item.');
+            }
         }
 
         async function carregarEstoque() {
